@@ -16,6 +16,7 @@
         (loading-bay-free); Loading bay is free
         (light ?c - crate) ; Crate is light
         (heavy ?c - crate) ; Crate is heavy
+        (robot-at-loading-bay ?r - robot) ; Robot is at the loading bay
     )
 
     (:functions
@@ -27,15 +28,15 @@
     (:durative-action move
         :parameters (?r - robot ?from - location ?to - location)
         :duration (= ?duration (/ (distance ?from ?to) 10))
-        :condition (and 
-            (at ?r ?from)
-            (free ?r)
+         :condition (and
+            (at start (free ?r))                       ; Robot deve essere libero per spostarsi all'inizio
+            (over all (at ?r ?from))                   ; Robot rimane "at" durante l'azione
+            (at start (not (robot-at-loading-bay ?r))) ; Verifica iniziale personalizzata
         )
         :effect (and
-            (not (at ?r ?from))
-            (at ?r ?to)
-            
-        )
+            (at start (not (at ?r ?from)))             ; Robot non si trova più nel luogo di partenza
+            (at end (at ?r ?to))                       ; Robot si trova nella destinazione
+  )
     )
 
     ; Action: Move a light crate with one robot
