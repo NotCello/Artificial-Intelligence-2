@@ -1,4 +1,4 @@
-(define (problem warehouse-problem-0.5)
+(define (problem warehouse-problem)
   (:domain warehouse)
 
   ;; --------------------------------------------------
@@ -15,6 +15,8 @@
   ;; INITIAL CONDITIONS
   ;; --------------------------------------------------
   (:init
+    
+    (assign (total-time) 0)
     ;; Mark the loading-bay as a loading bay and clear
     (loading_bay loading-bay)
     (loading_bay_clear)
@@ -43,8 +45,7 @@
     (= (distance loc1) 10)
     (= (distance loc2) 20)
 
-    ;; Initialize total-time
-    (= (total-time) 0)
+    
 
     ;; Optional note: crate1 and crate2 belong to group A (extension 1).
     ;; This is NOT modeled directly as a predicate, but you can reference it in comments.
@@ -60,9 +61,9 @@
       (on_conveyor crate2)
     )
   )
-
+  (:metric minimize (total-time))
   ;; --------------------------------------------------
   ;; METRIC: MINIMIZE TOTAL-TIME
   ;; --------------------------------------------------
-  (:metric minimize (total-time))
+  
 )
