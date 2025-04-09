@@ -18,6 +18,7 @@
         ;(robot-at-crate) ; Robot is at crate
         (light ?c - crate) ; Crate is light
         (heavy ?c - crate) ; Crate is heavy
+        (robot-at-loading-bay ?r - robot) ; Robot is at the loading bay
     )
 
     (:functions

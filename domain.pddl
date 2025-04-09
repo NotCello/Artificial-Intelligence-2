@@ -19,9 +19,9 @@
   )
 
   (:functions
-    (weight ?c - crate)       ; weight of crate in kg
-    (distance ?l - location)  ; distance from l to loading bay in distance units
-    (total-time)              ; total time elapsed (for metric)
+    (weight ?c - crate)      ; weight of crate in kg
+    (distance ?l - location) ; distance from l to loading bay in distance units
+    ; (total-time)             ; total time elapsed (for metric)
   )
 
   ;; MOVER ACTIONS
@@ -29,11 +29,9 @@
 
   ;; Move a free mover robot with no crate
   (:durative-action move
-    :parameters (?m - mover ?from ?to - location)
+    :parameters (?m - mover ?from - location ?to - location)
     :duration (= ?duration (/ (distance ?to) 10))
-    :condition (and
-      (at start (at ?m ?from))
-      (at start (free ?m))
+    :condition (and (at start (at ?m ?from)) (at start (free ?m))
     )
     :effect (and
       (at start (not (at ?m ?from)))
@@ -80,7 +78,7 @@
 
   ;; Single mover transports a light crate
   (:durative-action move_light_crate
-    :parameters (?m - mover ?c - crate ?from ?to - location)
+    :parameters (?m - mover ?c - crate ?from - location ?to - location)
     :duration (= ?duration (/ (* (distance ?from) (weight ?c)) 100))
     :condition (and
       (at start (at ?m ?from))
@@ -93,26 +91,33 @@
     )
   )
 
-  ;; Two movers transport a crate together
-  ;; Note: heavy crate => distance * weight / 100, light crate => distance * weight / 150
-  ;; This domain uses a simplified approach for "together" motion specialized for light crates
-  ;; If you want to handle heavy crate time → distance * weight / 100, you can adapt it:
-  ;; e.g., use an :assign or :increase effect or separate actions for heavy vs. light.
-  ;; For now, let's assume the domain's example: light crate => distance * weight / 150,
-  ;; heavy crate => distance * weight / 100.
-  (:durative-action move_crate_together
-    :parameters (?m1 ?m2 - mover ?c - crate ?from ?to - location)
-    :duration
-      (= ?duration
-         (if (< (weight ?c) 50)
-             (/ (* (distance ?from) (weight ?c)) 150)
-             (/ (* (distance ?from) (weight ?c)) 100)
-         )
-      )
+  ;; Two movers transport a crate together (for light crates)
+  (:durative-action move_light_crate_together
+    :parameters (?m1 ?m2 - mover ?c - crate ?from - location ?to - location)
+    :duration (= ?duration (/ (* (distance ?from) (weight ?c)) 150))
     :condition (and
       (at start (at ?m1 ?from))
       (at start (at ?m2 ?from))
       (at start (carrying_together ?m1 ?m2 ?c))
+      (at start (< (weight ?c) 50)) ; Light crates
+    )
+    :effect (and
+      (at start (not (at ?m1 ?from)))
+      (at start (not (at ?m2 ?from)))
+      (at end (at ?m1 ?to))
+      (at end (at ?m2 ?to))
+    )
+  )
+
+  ;; Two movers transport a crate together (for heavy crates)
+  (:durative-action move_heavy_crate_together
+    :parameters (?m1 ?m2 - mover ?c - crate ?from - location ?to - location)
+    :duration (= ?duration (/ (* (distance ?from) (weight ?c)) 100))
+    :condition (and
+      (at start (at ?m1 ?from))
+      (at start (at ?m2 ?from))
+      (at start (carrying_together ?m1 ?m2 ?c))
+      (at start (>= (weight ?c) 50)) ; Heavy crates
     )
     :effect (and
       (at start (not (at ?m1 ?from)))
