@@ -1,0 +1,160 @@
+AI per la Robotica II
+
+Il tuo compito è modellare uno scenario di magazzino automatizzato dalla descrizione che segue. 
+Esistono molti modi per modellare questo scenario. Dovresti cercare di essere il più efficiente possibile con i tuoi modelli.
+
+Figura 1 (imaginima/E+ via Getty Images)
+
+Un'azienda è interessata a dimostrare come funzionerebbe una soluzione di magazzino automatizzato 
+per il loro business. Hanno deciso di rivolgersi a te, in quanto gruppo di esperti di pianificazione AI e robotica, 
+per ottenere aiuto in questo ambito. Lavorerai gratuitamente, ma potresti essere autorizzato a superare 
+parte dell'esame di AI per la Robotica II in cambio. 
+L'azienda è alla ricerca dei migliori modelli e design possibili, quindi analizzerà tutti i modelli 
+presentati per identificare il migliore. Il gruppo che fornirà il modello migliore riceverà alcuni voti aggiuntivi.
+
+In sintesi
+
+Nel magazzino considerato, ci sono due robot che spostano casse. Le casse devono essere caricate 
+su un nastro trasportatore da un robot aggiuntivo (come nell'immagine sopra). L'idea è che quando 
+il magazzino riceve nuovi ordini, le casse corrispondenti da spostare vengono comunicate ai robot, 
+che le portano a un'area di carico dove un robot dedicato può posizionarle sul nastro trasportatore. 
+Solitamente, un robot è sufficiente per spostare casse leggere nel magazzino. Tuttavia, in presenza di 
+casse pesanti (>50 kg), sono necessari due robot.
+
+Dettagli
+
+Nel magazzino, ci sono tre robot: un caricatore e due "spostatori". Il caricatore è incaricato 
+di caricare le casse sul nastro trasportatore. Non può muoversi, poiché è sostanzialmente solo un braccio robotico. 
+I robot spostatori sono incaricati di spostare le casse dalla loro posizione iniziale nel magazzino 
+all'area di carico, in modo che possano poi essere caricate sul nastro trasportatore dal caricatore. 
+Le casse da caricare sul nastro sono selezionate a priori tramite un sistema aziendale dedicato. 
+Non è necessario modellare questo processo, e puoi assumere che, all'inizio del problema di pianificazione, 
+tutte le casse da caricare siano note.  
+Il peso e la posizione iniziale di ogni cassa sono ovviamente noti. La posizione di una cassa è data 
+solo in termini di distanza dall'area di carico. Puoi assumere che le distanze siano sempre in linea retta 
+e che non ci sia rischio di interferenza tra i percorsi di diverse casse verso l'area di carico. 
+
+Le casse leggere, che pesano meno di 50 kg, possono essere spostate da un singolo robot spostatore. 
+Il tempo necessario per spostare una cassa dipende dal suo peso e può essere calcolato come: 
+distanza * peso / 100. Ad esempio, una cassa posizionata inizialmente a 20 unità dall'area di carico 
+e con un peso di 40 kg può essere spostata da uno spostatore all'area di carico in 20*40/100 = 8 unità di tempo.   
+
+Le casse pesanti, che pesano più di 50 kg, richiedono 2 robot spostatori. Il tempo necessario 
+per spostarle è calcolato come per le casse leggere.   
+Si noti che anche le casse leggere possono essere spostate da 2 robot spostatori insieme. In tal caso, 
+il tempo necessario per spostare una cassa leggera è calcolato come distanza * peso / 150. 
+Per la cassa considerata nell'esempio (20 unità, 40 kg), il tempo di spostamento sarebbe quindi 20*40/150 ≈ 5.33. 
+Quando si spostano senza casse, i robot spostatori coprono 10 unità di distanza per unità di tempo. 
+All'inizio del problema di pianificazione, entrambi i robot spostatori si trovano nell'area di carico.
+
+Il robot caricatore impiega 4 unità di tempo per caricare una cassa sul nastro trasportatore 
+e può caricare una sola cassa alla volta. L'area di carico deve rimanere libera mentre il caricatore 
+è nel processo di caricamento di una cassa sul nastro. In altre parole, nessuna cassa può essere 
+posizionata nell'area di carico durante le 4 unità di tempo menzionate sopra.
+
+Estensioni opzionali
+
+Ci sono alcuni modi opzionali in cui il modello può essere esteso, per migliorare la tua valutazione finale: 
+1. Alcune casse vanno insieme: alcune casse del magazzino devono essere caricate 
+successivamente sul nastro trasportatore per aiutare il fattorino. Quelle che devono andare 
+insieme sono caratterizzate dalla stessa lettera, ed è indicato nel problema corrispondente.
+2. Ci sono 2 caricatori. L'azienda ha deciso di investire in un secondo caricatore per aiutare 
+il processo di carico sul nastro trasportatore. Questo secondo caricatore utilizza la stessa 
+area di carico dell'altro e può essere usato mentre l'altro sta caricando. Tuttavia, 
+l'azienda ha deciso di investire in un braccio robotico economico, che non è in grado 
+di caricare casse pesanti. 
+3. I robot spostatori hanno bisogno di ricaricarsi. I robot spostatori hanno una capacità 
+limitata della batteria di 20 unità di energia. Un robot consuma una unità di energia 
+per ogni unità di tempo in cui sta facendo qualcosa attivamente (spostarsi o muovere casse). 
+Per ricaricarsi, un robot deve andare a una stazione di ricarica posizionata nell'area di carico. 
+Il processo di ricarica non interferisce con i processi di carico. Tieni presente che questa 
+estensione può portare a problemi piuttosto complessi da risolvere per il motore di pianificazione.
+4. Questo è fragile! Alcune casse sono fragili e richiedono cure particolari quando vengono 
+spostate. In particolare: le casse fragili hanno sempre bisogno di 2 spostatori per essere 
+portate all'area di carico, e il robot caricatore lavora a velocità ridotta per evitare 
+potenziali danni. Ciò significa che caricare una cassa fragile sul nastro trasportatore 
+richiede 6 unità di tempo invece delle solite 4.
+
+Puoi includere una o più di queste estensioni nel tuo modello. Puoi anche considerare se alcune 
+delle tecniche di riformulazione discusse in classe possono essere applicate al tuo modello e 
+indagare se hanno un impatto benefico sulle prestazioni o meno.
+
+Problemi da codificare
+
+Come accennato sopra, gli spostatori partono sempre dall'area di carico, e le distanze delle casse 
+sono fornite come distanze in linea retta. Non c'è rischio di interferenza tra i percorsi di diverse 
+casse e l'area di carico.  
+
+• Problema 0.5 (necessario solo per la Parte II): Ci sono 2 casse: 
+  o cassa, peso 70 kg, 10 unità di distanza dall'area di carico. 
+  o cassa, peso 20 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1.
+• Problema 1: Ci sono 3 casse: 
+  o cassa, peso 70 kg, 10 unità di distanza dall'area di carico.
+  o cassa fragile, peso 20 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa, peso 20 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1.
+• Problema 2: Ci sono 4 casse: 
+  o cassa, peso 70 kg, 10 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1.
+  o cassa fragile, peso 80 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa, peso 20 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo B per l'estensione 1. 
+  o cassa, peso 30 kg, 10 unità di distanza dall'area di carico. Cassa nel gruppo B per l'estensione 1.
+• Problema 3: Ci sono 4 casse: 
+  o cassa, peso 70 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa fragile, peso 80 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa, peso 60 kg, 30 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa, peso 30 kg, 10 unità di distanza dall'area di carico.
+• Problema 4: Ci sono 6 casse: 
+  o cassa, peso 30 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa fragile, peso 20 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo A per l'estensione 1. 
+  o cassa fragile, peso 30 kg, 10 unità di distanza dall'area di carico. Cassa nel gruppo B per l'estensione 1. 
+  o cassa fragile, peso 20 kg, 20 unità di distanza dall'area di carico. Cassa nel gruppo B per l'estensione 1. 
+  o cassa fragile, peso 30 kg, 30 unità di distanza dall'area di carico. Cassa nel gruppo B per l'estensione 1. 
+  o cassa, peso 20 kg, 10 unità di distanza dall'area di carico.
+
+Informazioni aggiuntive
+
+Questa parte della consegna verifica la tua comprensione dei modelli di pianificazione e dell'uso 
+operativo dei motori di pianificazione. Devi produrre un singolo file di dominio PDDL e i corrispondenti 
+file di problemi di pianificazione. Sei libero di scegliere la versione di PDDL che ritieni più appropriata. 
+Assicurati che la versione selezionata di PDDL possa rappresentare tutti i vincoli e gli aspetti numerici/temporali, 
+in altre parole, che tutti i vincoli e le distanze possano essere rappresentati in modo appropriato.
+Puoi trarre ispirazione da benchmark e modelli PDDL esistenti.  
+I problemi devono essere risolvibili da un motore di pianificazione all'avanguardia. Suggerimenti sui motori di pianificazione da utilizzare: 
+• PDDL+/ pianificazione numerica: prova [ENHSP](https://sites.google.com/view/enhsp/) (tieni presente che non supporta azioni durative)
+• Controlla i pianificatori disponibili e supportati da [Unified Planning Framework](https://github.com/aiplan4eu/unified-planning)  
+• Pianificazione numerica e temporale: prova [LPG](https://lpg.unibs.it/lpg/) (chiedi a Mauro una versione di LPG se quella scaricata dal link sopra non funziona correttamente) 
+• Patty per la pianificazione come soddisfacibilità con pattern (solo per pianificazione numerica e temporale): [Patty](https://github.com/matteocarde/patty) (chiedi a Matteo una versione di Patty se quella scaricata dal link sopra non funziona correttamente) 
+
+Sentiti libero di usare qualsiasi configurazione del motore di pianificazione che ritieni funzioni bene, 
+non sei obbligato a restare sulla configurazione predefinita.
+
+Parte II: Risoluzione, Euristiche e Pattern
+
+Una volta dimostrato che i modelli possono essere risolti utilizzando un motore di pianificazione esistente, 
+è il tuo turno di progettare approcci che possano aiutare a risolvere i problemi del dominio considerato. In particolare:  
+• Dovresti fornire lo pseudocodice per un'euristica che ritieni possa essere utile per valutare 
+la qualità degli stati e guidare la ricerca verso un obiettivo. Concentrati sul problema 0.5 per 
+mostrare come funziona. Fornisci una descrizione su come calcoleresti la funzione euristica h: S -> N, 
+che, dato uno stato, restituisce un numero. Discuti sul perché l'euristica è utile. Ad esempio, 
+considerando casi in cui dati due stati S1 e S2, con S2 più vicino a uno stato obiettivo, garantisce che h(S2) < h(S1). 
+Fornisci un'intuizione sul perché l'euristica dovrebbe/non dovrebbe essere ammissibile. 
+Tieni presente che le euristiche dovrebbero essere economiche da calcolare ma informative. 
+Non è necessario implementare effettivamente l'euristica. 
+• Dovresti fornire una definizione di un pattern per il problema 0.5. Scrivi un pattern semplice 
+(cioè senza ripetizioni) che coprirebbe il piano. Discuti quale sarebbe il limite se utilizzassi 
+il pattern in un approccio simbolico per il dominio creato a mano. E per gli altri problemi più grandi? 
+Il limite sarebbe sempre lo stesso o aumenterebbe? Come cambieresti il pattern in quei casi?
+
+Cosa consegnare
+
+Dovresti consegnare un file zip che includa: 
+• Una copia pdf del tuo report. 
+• Il modello di dominio e i modelli dei problemi, in PDDL+. 
+• L'output generato dal motore di pianificazione.
+
+Per il report, sei incoraggiato a usare uno stile di scrittura conciso. Il layout del report dipende da te; 
+tuttavia, deve fornire i seguenti dettagli in un ordine logico. 
+• Un elenco dei nomi e/o URL dei modelli di dominio PDDL esistenti (se presenti) che hai utilizzato per aiutarti a creare i tuoi modelli PDDL; 
+• Una breve descrizione del significato di ogni componente del modello, anche se alcuni sono stati importati da altri modelli di dominio; 
+• Una breve analisi delle prestazioni del motore di pianificazione che hai utilizzato per generare soluzioni. Prova a esaminare aspetti come i nodi generati, la dimensione del ground, ecc.; 
+• L'euristica progettata, con pseudocodice e descrizione; 
+• Il pattern, con descrizione e discussione.
