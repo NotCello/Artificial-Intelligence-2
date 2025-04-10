@@ -1,26 +1,25 @@
-; Problem file for warehouse problem
 
-(define (problem warehouse-problem)
-    (:domain warehouse)
+(define (problem warehouse)
+    (:domain warehouse-domain)
 
     ; Objects in the problem
     (:objects
-        mover1 mover2 - robot
-        loader - robot
+        mover1 mover2 - mover
+        loader - loader
         crate1 crate2 - crate
     )
 
     ; Initial state
     (:init
         ; Robots start at the loading bay
-        (robot-at-loading-bay mover1)
-        (robot-at-loading-bay mover2)
-        (robot-at-loading-bay loader)
+        (mover-at-loading-bay mover1)
+        (mover-at-loading-bay mover2)
+        ;(mover-at-loading-bay loader)
 
         ; Robots are free
         (free mover1)
         (free mover2)
-        (free loader)
+        ;(free loader)
 
         ; Crate weights
         (= (weight crate1) 70)
