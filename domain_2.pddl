@@ -18,7 +18,6 @@
         ;(robot-at-crate) ; Robot is at crate
         (light ?c - crate) ; Crate is light
         (heavy ?c - crate) ; Crate is heavy
-        (robot-at-loading-bay ?r - robot) ; Robot is at the loading bay
     )
 
     (:functions
@@ -47,7 +46,7 @@
             (free ?r)  
             (not(robot-at-loading-bay ?r)) ; Robot is not at the loading bay anymore 
         )
-    )
+    
 
     ; Action: Move a light crate with one robot
     (:durative-action move-light-crate
@@ -78,21 +77,21 @@
             (at ?r2 ?c)
             (free ?r1)
             (free ?r2)
-            (over all (not(free ?r1)))
-            (over all (not(free ?r2)))
-            (not(robot-at-loading-bay ?r1))
-            (not(robot-at-loading-bay ?r2))
+            (over all (not (free ?r1)))
+            (over all (not (free ?r2)))
+            (not (robot-at-loading-bay ?r1))
+            (not (robot-at-loading-bay ?r2))
             (heavy ?c)
         )
         :effect (and
             (free ?r1)
             (free ?r2)
-            (robot-at-loading-bay ?r1) ; Robot 1 is at the loading bay
-            (robot-at-loading-bay ?r2) ; Robot 2 is at the loading bay
-            (= (distance ?c) 0) ; Distance to the crate is now 0    
-            (not (at ?r1 ?c)) ; Robot 1 is not at the crate anymore
-            (not (at ?r2 ?c)) ; Robot 2 is not at the crate anymore
-    
+            (robot-at-loading-bay ?r1)
+            (robot-at-loading-bay ?r2)
+            (= (distance ?c) 0)
+            (not (at ?r1 ?c))
+            (not (at ?r2 ?c))
+        )
     )
 
     ; Action: Move a light crate with two robots
@@ -120,20 +119,20 @@
             (not (at ?r2 ?c)) ; Robot 2 is not at the crate anymore
         )
     )
-;----------------------------------------------------------------------------
+        ;----------------------------------------------------------------------------
     ; Action: Load a crate onto the conveyor belt
     (:durative-action load-crate
         :parameters (?loader - robot ?c - crate)
         :duration (= ?duration 4)
         :condition (and
-            (at ?loader ?loc)
-            (at-crate ?c ?loc)
+            (at ?loader ?c)
             (over all(not (loading-bay-free)))
+            (= (distance ?c) 0)
         )
         :effect (and
-            (not (at-crate ?c ?loc))
             (loaded ?c)
             (loading-bay-free)
+            (free ?loader)
             (at ?loader ?loc)
         )
     )
