@@ -15,6 +15,7 @@
         (loaded ?c - crate) ; Crate is loaded on the conveyor belt
         (loading-bay-free ?loading - loading-bay); Loading bay is free
         (mover-at-loading-bay ?m - mover) ; Robot is at the loading bay
+        (crate-at-loading-bay ?c - crate) ; Crate is at the loading bay
         ;(robot-at-crate) ; Robot is at crate
         (light ?c - crate) ; Crate is light
         (heavy ?c - crate) ; Crate is heavy
@@ -31,13 +32,14 @@
         :duration (= ?duration (/ (distance ?c) 10))
         :condition (and
             (at start (free ?m))
-            (over all (not(free ?m)))
+            ;(over all (not(free ?m)))
             (at start (mover-at-loading-bay ?m))
             (at start (not(at ?m ?c))) ; Robot is not at the crate
             )
 
         
         :effect (and
+            (at start (not(free ?m)))
             (at end(at ?m ?c)) ; Robot is at the crate
             (at end(free ?m))
             (at end (not(mover-at-loading-bay ?m))) ; Robot is not at the loading bay anymore 
@@ -50,7 +52,7 @@
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
         :condition (and
             (at start (free ?m))
-            (over all (not(free ?m)))
+            ;(over all (not(free ?m)))
             (at start(not(mover-at-loading-bay ?m)))
             (at start (light ?c))
             (at start(at ?m ?c)) ; Robot is at the crate
@@ -58,9 +60,11 @@
 
         )
         :effect (and
+            (at start (not(free ?m)))
             (at end(free ?m))
             (at end (not (at ?m ?c))) ; Robot is not at the crate anymore
             (at end (mover-at-loading-bay ?m))
+            (at end (crate-at-loading-bay ?c))
             ;(at end(= (distance ?c) 0)); Distance to the crate is now 0
         )
     )
@@ -74,13 +78,15 @@
             (at start (at ?m2 ?c))
             (at start (free ?m1))
             (at start (free ?m2))
-            (over all (not (free ?m1)))
-            (over all (not (free ?m2)))
+           ; (over all (not (free ?m1)))
+            ;(over all (not (free ?m2)))
             (at start (not (mover-at-loading-bay ?m1)))
             (at start (not (mover-at-loading-bay ?m2)))
             (at start (heavy ?c))
         )
         :effect (and
+            (at start (not(free ?m1)))
+            (at start (not(free ?m2)))
             (at end (free ?m1))
             (at end (free ?m2))
             (at end (mover-at-loading-bay ?m1))
@@ -88,6 +94,7 @@
             ;(at end (= (distance ?c) 0))
             (at end(not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
+            (at end (crate-at-loading-bay ?c))
         )
     )
 
@@ -98,8 +105,8 @@
         :condition (and
             (at start (at ?m1 ?c))
             (at start (at ?m2 ?c))
-            (over all (not(free ?m1)))
-            (over all (not(free ?m2)))
+            ;(over all (not(free ?m1)))
+            ;(over all (not(free ?m2)))
             (at start (not(mover-at-loading-bay ?m1)))
             (at start (not(mover-at-loading-bay ?m2)))
             (at start (free ?m1))
@@ -107,6 +114,8 @@
             (at start (light ?c))
         )
         :effect (and
+            (at start (not(free ?m1)))
+            (at start (not(free ?m2)))
             (at end (free ?m1))
             (at end (free ?m2))
             (at end (mover-at-loading-bay ?m1)) ; Robot 1 is at the loading bay
@@ -114,6 +123,7 @@
             ;(= (distance ?c) 0) ; Distance to the crate is now 0    
             (at end (not (at ?m1 ?c))) ; Robot 1 is not at the crate anymore
             (at end (not (at ?m2 ?c))) ; Robot 2 is not at the crate anymore
+            (at end (crate-at-loading-bay ?c)) ; Crate is at the loading bay
         )
     )
         ;----------------------------------------------------------------------------
@@ -122,12 +132,14 @@
         :parameters (?loader - loader ?c - crate)
         :duration (= ?duration 4)
         :condition (and
-            (at start (at ?loader ?c))
-            (over all(not (loading-bay-free)))
+            (at start (crate-at-loading-bay ?c))
+            (at start (loading-bay-free))
+            ;(over all(not (loading-bay-free)))
             ;(= (distance ?c) 0)
         )
         :effect (and
             (at end (loaded ?c))
+            (at end (not (crate-at-loading-bay ?c))) ; Crate is not at the loading bay anymore
             (at end (loading-bay-free))
         )
     )
