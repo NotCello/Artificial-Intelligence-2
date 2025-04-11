@@ -80,9 +80,18 @@
         (not (loaded crate3))
         (not (loaded crate4))
 
-        ; Group A extension placeholder — add if needed in domain
-        ; (in-group crate2 groupA)
-        ; (in-group crate3 groupA)
+        (crate-group crate1 groupA)
+        (crate-group crate2 groupA)
+        (crate-group crate3 groupA)
+        
+
+        (=(total-group groupA) 3)
+        (=(total-group groupB) 0)
+
+        (=(moved-group groupA) 0)
+        (=(moved-group groupB) 0)
+
+
     )
 
     ; Goal state
@@ -92,6 +101,9 @@
             (loaded crate2)
             (loaded crate3)
             (loaded crate4)
+
+            (group-complete groupA)
+            (group-complete groupB)
         )
     )
 )

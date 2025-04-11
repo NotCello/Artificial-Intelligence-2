@@ -7,6 +7,7 @@
         mover1 mover2 - mover
         loader - loader
         crate1 crate2 - crate
+        ;groupA - group
     )
 
     ; Initial state
@@ -57,6 +58,10 @@
         (not(loaded crate1))
         (not(loaded crate2))
 
+        (crate-group crate2 groupA)
+
+        (=(total-group groupA) 1)
+        (=(moved-group groupA) 0)
 
     )
 
@@ -65,6 +70,7 @@
         (and
             (loaded crate1)
             (loaded crate2)
+            ()
         )
     )
 )

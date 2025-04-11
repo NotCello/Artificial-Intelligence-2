@@ -59,8 +59,8 @@
         (= (weight crate2) 20)
         (= (weight crate3) 30)
         (= (weight crate4) 20)
-        (= (weight crate4) 30)
-        (= (weight crate4) 10)
+        (= (weight crate5) 30)
+        (= (weight crate6) 10)
 
         ; Crate classifications
         (light crate1)
@@ -100,9 +100,21 @@
         (not (loaded crate5))
         (not (loaded crate6))
 
-        ; Group A extension placeholder — add if needed in domain
-        ; (in-group crate2 groupA)
-        ; (in-group crate3 groupA)
+        (crate-group crate1 groupA)
+        (crate-group crate2 groupA)
+
+        (crate-group crate3 groupB)
+        (crate-group crate4 groupB)
+        (crate-group crate5 groupB)
+        
+
+        (=(total-group groupA) 2)
+        (=(total-group groupB) 3)
+
+        (=(moved-group groupA) 0)
+        (=(moved-group groupB) 0)
+
+
     )
 
     ; Goal state
@@ -114,6 +126,11 @@
             (loaded crate4)
             (loaded crate5)
             (loaded crate6)
+
+
+            (group-complete groupA)
+            (group-complete groupB)
+            
         )
     )
 )

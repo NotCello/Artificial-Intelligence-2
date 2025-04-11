@@ -6,6 +6,7 @@
         mover1 mover2 - mover
         loader - loader
         crate1 crate2 crate3 - crate
+        ;groupA - group
     )
 
     ; Initial state
@@ -68,9 +69,12 @@
         (not (loaded crate2))
         (not (loaded crate3))
 
-        ; Group A extension placeholder — add if needed in domain
-        ; (in-group crate2 groupA)
-        ; (in-group crate3 groupA)
+        (crate-group crate2 groupA)
+        (crate-group crate3 groupA)
+
+        (=(total-group groupA) 2)
+        (=(moved-group groupA) 0)
+
     )
 
     ; Goal state
@@ -79,6 +83,7 @@
             (loaded crate1)
             (loaded crate2)
             (loaded crate3)
+            (group-complete groupA)
         )
     )
 )
