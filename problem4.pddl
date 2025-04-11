@@ -59,8 +59,8 @@
         (= (weight crate2) 20)
         (= (weight crate3) 30)
         (= (weight crate4) 20)
-        (= (weight crate4) 30)
-        (= (weight crate4) 10)
+        (= (weight crate5) 30)
+        (= (weight crate6) 10)
 
         ; Crate classifications
         (light crate1)
