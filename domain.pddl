@@ -3,12 +3,12 @@
     (:requirements :strips :fluents :durative-actions :typing :equality)
 
     (:types 
-        mover loader crate loading-bay group
-        
+        mover loader crate loading-bay group      
     )
 
     (:constants
         groupA groupB - group
+        ;loader1 loader2 - loader
     )
 
     (:predicates
@@ -16,14 +16,16 @@
         (not-at ?m - mover ?c - crate)            ; Predicato complementare a (at ?m ?c)
         (free ?m - mover)                         ; Il mover è libero di agire
         (loaded ?c - crate)                       ; Crate caricata sulla linea trasportatrice
-        (loading-bay-free)                        ; La zona di carico è libera
+        ;(loading-bay-free)                        ; La zona di carico è libera
         (mover-at-loading-bay ?m - mover)         ; Il mover si trova alla loading bay
-        (mover-not-at-loading-bay ?m - mover)       ; Predicato complementare a (mover-at-loading-bay ?m)
+        (mover-not-at-loading-bay ?m - mover)     ; Predicato complementare a (mover-at-loading-bay ?m)
         (crate-at-loading-bay ?c - crate)         ; La crate è in corrispondenza della loading bay
         (light ?c - crate)                        ; Crate leggera
         (heavy ?c - crate)                        ; Crate pesante
-        (crate-group ?c - crate ?g - group)         ; associa la crate ad un gruppo
-        (group-complete ?g - group)             ; Gruppo completo
+        (crate-group ?c - crate ?g - group)       ; associa la crate ad un gruppo
+        (group-complete ?g - group)               ; Gruppo completo
+        (loader-bay-free ?l - loader)             ; La zona di carico è libera
+        (can-load-heavy ?l - loader)               ; Il loader sa caricare casse pesanti
 
     )
 
@@ -132,17 +134,36 @@
     )
 
     ;; Azione: Carica una crate sulla linea trasportatrice
-    (:durative-action load-crate
+    (:durative-action load
         :parameters (?loader - loader ?c - crate)
         :duration (= ?duration 4)
         :condition (and
             (at start (crate-at-loading-bay ?c))
-            (at start (loading-bay-free))
+            (at start (loader-bay-free ?loader)) ; La zona di carico è libera
+            ;(at start (not(light ?c))) ; La crate è pesante
+            (at start (can-load-heavy ?loader)) ; Il loader è in grado di caricare casse pesanti
         )
         :effect (and
             (at end (loaded ?c))
             (at end (not (crate-at-loading-bay ?c))) ; La crate non è più in loading bay
-            (at end (loading-bay-free))             ; La zona di carico risulta libera alla fine
+            (at end (loader-bay-free ?loader))             ; La zona di carico risulta libera alla fine
+        )
+    )
+
+        ;; Azione: Carica una crate sulla linea trasportatrice
+    (:durative-action load-light-crate
+        :parameters (?c -crate ?loader - loader)
+        :duration (= ?duration 4)
+        :condition (and
+            (at start (crate-at-loading-bay ?c))
+            (at start (loader-bay-free ?loader)) ; La zona di carico è libera
+            (at start (light ?c)) ; La crate è leggera
+            ;(= ?loader loader2) ; Il loader è il secondo
+        )
+        :effect (and
+            (at end (loaded ?c))
+            (at end (not (crate-at-loading-bay ?c)))        ; La crate non è più in loading bay
+            (at end (loader-bay-free ?loader))             ; La zona di carico risulta libera alla fine
         )
     )
 
@@ -175,7 +196,7 @@
             (at end (not-at ?m1 ?c))
             ;(at end (not-at ?m2 ?c))
             (at end (crate-at-loading-bay ?c))
-            (at end (loaded ?c))
+            ;(at end (loaded ?c))
             (at end (increase (moved-group ?g) 1))
 
         )
@@ -209,7 +230,7 @@
             (at end (not-at ?m1 ?c))
             ;(at end (not-at ?m2 ?c))
             (at end (crate-at-loading-bay ?c))
-            (at end (loaded ?c))
+            ;(at end (loaded ?c))
             (at end (increase (moved-group ?g) 1))
 
         )
@@ -259,7 +280,7 @@
             ;(at end (not-at ?m2 ?c))
             (at end (crate-at-loading-bay ?c))
 
-            (at end (loaded ?c))
+            ;(at end (loaded ?c))
             (at end (increase (moved-group ?g) 1))
         )
     )
@@ -296,7 +317,7 @@
             ;(at end (not-at ?m2 ?c))
             (at end (crate-at-loading-bay ?c))
 
-            (at end (loaded ?c))
+            ;(at end (loaded ?c))
             (at end (increase (moved-group ?g) 1))
         )
     )

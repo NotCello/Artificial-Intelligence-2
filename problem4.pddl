@@ -4,7 +4,7 @@
     ; Objects in the problem
     (:objects
         mover1 mover2 - mover
-        loader - loader
+        loader1 loader2 - loader
         crate1 crate2 crate3 crate4 crate5 crate6 - crate
     )
 
@@ -90,7 +90,7 @@
         (= (distance crate6) 10)
 
         ; Loading bay is initially free
-        (loading-bay-free)
+        ;(loading-bay-free)
 
         ; Crates are initially not loaded
         (not (loaded crate1))
@@ -113,6 +113,11 @@
 
         (=(moved-group groupA) 0)
         (=(moved-group groupB) 0)
+
+        (loader-bay-free loader1)
+        (loader-bay-free loader2)  
+        (can-load-heavy loader1)
+        (not(can-load-heavy loader2))
 
 
     )

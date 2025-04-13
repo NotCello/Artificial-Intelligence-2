@@ -5,7 +5,7 @@
     ; Objects in the problem
     (:objects
         mover1 mover2 - mover
-        loader - loader
+        loader1 loader2 - loader
         crate1 crate2 - crate
         ;groupA - group
     )
@@ -53,7 +53,7 @@
         (= (distance crate2) 20)
 
         ; Loading bay is initially free
-        (loading-bay-free)
+        ;(loading-bay-free)
 
         (not(loaded crate1))
         (not(loaded crate2))
@@ -63,6 +63,8 @@
         (=(total-group groupA) 1)
         (=(moved-group groupA) 0)
 
+
+
     )
 
     ; Goal state
@@ -70,7 +72,6 @@
         (and
             (loaded crate1)
             (loaded crate2)
-            ()
         )
     )
 )
