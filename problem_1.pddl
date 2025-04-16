@@ -4,9 +4,8 @@
     ; Objects in the problem
     (:objects
         mover1 mover2 - mover
-        loader - loader
+        loader1 loader2 - loader
         crate1 crate2 crate3 - crate
-        ;groupA - group
     )
 
     ; Initial state
@@ -62,19 +61,36 @@
         (= (distance crate3) 20)
 
         ; Loading bay is initially free
-        (loading-bay-free)
+        (loader-bay-free loader1)
+        (loader-bay-free loader2)
 
         ; Crates are initially not loaded
         (not (loaded crate1))
         (not (loaded crate2))
         (not (loaded crate3))
 
+        ; Crate groups
         (crate-group crate2 groupA)
         (crate-group crate3 groupA)
+        (not (crate-group crate1 groupA))
 
+        (not (crate-group crate1 groupB))
+        (not (crate-group crate2 groupB))
+        (not (crate-group crate3 groupB))
+
+        (not-group-crate crate1)
+        (not (not-group-crate crate2))
+        (not (not-group-crate crate3))
+
+        ; Group totals
         (=(total-group groupA) 2)
         (=(moved-group groupA) 0)
 
+        ; Loader capabilities
+        (can-load-heavy loader1)
+
+        ; Groups are not complete initially
+        (not (group-complete groupA))
     )
 
     ; Goal state

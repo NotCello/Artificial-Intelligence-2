@@ -102,10 +102,25 @@
 
         (crate-group crate1 groupA)
         (crate-group crate2 groupA)
+        (not (crate-group crate1 groupB))
+        (not (crate-group crate2 groupB))
 
         (crate-group crate3 groupB)
         (crate-group crate4 groupB)
         (crate-group crate5 groupB)
+        (not (crate-group crate3 groupA))
+        (not (crate-group crate4 groupA))
+        (not (crate-group crate5 groupA))
+
+        (not (crate-group crate6 groupA))
+        (not (crate-group crate6 groupB))
+
+        (not (not-group-crate crate1))
+        (not (not-group-crate crate2))
+        (not (not-group-crate crate3))
+        (not (not-group-crate crate4))
+        (not (not-group-crate crate5))
+        (not-group-crate crate6)
         
 
         (=(total-group groupA) 2)
@@ -118,6 +133,9 @@
         (loader-bay-free loader2)  
         (can-load-heavy loader1)
         (not(can-load-heavy loader2))
+
+        (not (group-complete groupA))
+        (not (group-complete groupB))
 
 
     )
