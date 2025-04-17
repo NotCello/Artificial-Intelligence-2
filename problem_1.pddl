@@ -69,10 +69,10 @@
         (not (loaded crate2))
         (not (loaded crate3))
 
-        ; Crate groups
+; Crate groups
         (crate-group crate2 groupA)
         (crate-group crate3 groupA)
-        (not (crate-group crate1 groupA))
+(not (crate-group crate1 groupA))
 
         (not (crate-group crate1 groupB))
         (not (crate-group crate2 groupB))
@@ -86,7 +86,7 @@
         (=(total-group groupA) 2)
         (=(moved-group groupA) 0)
 
-        ; Loader capabilities
+; Loader capabilities
         (can-load-heavy loader1)
 
         ; Groups are not complete initially

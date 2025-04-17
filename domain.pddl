@@ -8,54 +8,48 @@
 
     (:constants
         groupA groupB - group
-        ;loader1 loader2 - loader
     )
 
     (:predicates
-        (at ?m - mover ?c - crate)                ; Il mover è in corrispondenza della crate
-        (not-at ?m - mover ?c - crate)            ; Predicato complementare a (at ?m ?c)
-        (free ?m - mover)                         ; Il mover è libero di agire
-        (loaded ?c - crate)                       ; Crate caricata sulla linea trasportatrice
-        ;(loading-bay-free)                        ; La zona di carico è libera
-        (mover-at-loading-bay ?m - mover)         ; Il mover si trova alla loading bay
-        (mover-not-at-loading-bay ?m - mover)     ; Predicato complementare a (mover-at-loading-bay ?m)
-        (crate-at-loading-bay ?c - crate)         ; La crate è in corrispondenza della loading bay
-        (light ?c - crate)                        ; Crate leggera
-        (heavy ?c - crate)                        ; Crate pesante
-               ; associa la crate ad un gruppo
-        (group-complete ?g - group)               ; Gruppo completo
-        (loader-bay-free ?l - loader)             ; La zona di carico è libera
-        (can-load-heavy ?l - loader)                    ; Il loader sa caricare casse pesanti
-        
+        (at ?m - mover ?c - crate)
+        (not-at ?m - mover ?c - crate)
+        (free ?m - mover)
+        (loaded ?c - crate)
+        (mover-at-loading-bay ?m - mover)
+        (mover-not-at-loading-bay ?m - mover)
+        (crate-at-loading-bay ?c - crate)
+        (light ?c - crate)
+        (heavy ?c - crate)
+        (group-complete ?g - group)
+        (loader-bay-free ?l - loader)
+        (can-load-heavy ?l - loader)
         (crate-group ?c - crate ?g - group)
         (not-group-crate ?c - crate)
     )
 
     (:functions
-        (distance ?c - crate)                     ; Distanza tra la crate e la loading bay
-        (weight ?c - crate)                       ; Peso della crate
-        (total-group ?g - group)                   ; Numero totale di crate nel gruppo
-        (moved-group ?g - group)                    ; Numero di crate già caricate nel gruppo
-
+        (distance ?c - crate)
+        (weight ?c - crate)
+        (total-group ?g - group)
+        (moved-group ?g - group)
     )
 
-    ;; Azione: Muove un mover verso una crate
     (:durative-action move-crate-not-in-a-group
         :parameters (?m - mover ?c - crate)
         :duration (= ?duration (/ (distance ?c) 10))
         :condition (and
             (at start (free ?m))
             (at start (mover-at-loading-bay ?m))
-            (at start (not-at ?m ?c))              ; Usa il predicato positivo complementare
+            (at start (not-at ?m ?c))
             (at start (not-group-crate ?c))
         )
         :effect (and
             (at start (not (free ?m)))
-            (at end (at ?m ?c))                    ; Il mover raggiunge la crate
+            (at end (at ?m ?c))
             (at end (free ?m))
-            (at end (not (mover-at-loading-bay ?m))) 
-            (at end (not(not-at ?m ?c)))              ; Rimuove il complemento, ora che (at ?m ?c) è vero
-            (at end (mover-not-at-loading-bay ?m))   ; Aggiorna il predicato complementare
+            (at end (not (mover-at-loading-bay ?m)))
+            (at end (not(not-at ?m ?c)))
+            (at end (mover-not-at-loading-bay ?m))
         )
     )
 
@@ -65,43 +59,40 @@
         :condition (and
             (at start (free ?m))
             (at start (mover-at-loading-bay ?m))
-            (at start (not-at ?m ?c)) 
-            (at start (crate-group ?c ?g))             ; Usa il predicato positivo complementare
-    
+            (at start (not-at ?m ?c))
+            (at start (crate-group ?c ?g))
         )
         :effect (and
             (at start (not (free ?m)))
-            (at end (at ?m ?c))                    ; Il mover raggiunge la crate
+            (at end (at ?m ?c))
             (at end (free ?m))
-            (at end (not (mover-at-loading-bay ?m))) 
-            (at end (not(not-at ?m ?c)))                ; Rimuove il complemento, ora che (at ?m ?c) è vero
-            (at end (mover-not-at-loading-bay ?m))   ; Aggiorna il predicato complementare
+            (at end (not (mover-at-loading-bay ?m)))
+            (at end (not(not-at ?m ?c)))
+            (at end (mover-not-at-loading-bay ?m))
         )
     )
 
-    ;; Azione: Muovi una crate leggera con un solo mover
     (:durative-action move-light-crate
         :parameters (?m - mover ?c - crate)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
         :condition (and
             (at start (free ?m))
-            (at start (mover-not-at-loading-bay ?m))  ; È richiesto che il mover NON sia alla loading bay
+            (at start (mover-not-at-loading-bay ?m))
             (at start (light ?c))
-            (at start (at ?m ?c))                     ; Il mover deve trovarsi già in corrispondenza della crate
+            (at start (at ?m ?c))
             (at start (> (distance ?c) 0))
-            (at start (not-group-crate ?c))              ; La crate non è parte di un gruppo
+            (at start (not-group-crate ?c))
         )
         :effect (and
             (at start (not (free ?m)))
             (at end (free ?m))
-            (at end (not (at ?m ?c)))                ; Il mover non è più in corrispondenza della crate
+            (at end (not (at ?m ?c)))
             (at end (not-at ?m ?c))
-            (at end (mover-at-loading-bay ?m))        ; Il mover raggiunge la loading bay
-            (at end (crate-at-loading-bay ?c))        ; La crate ora si trova in loading bay
+            (at end (mover-at-loading-bay ?m))
+            (at end (crate-at-loading-bay ?c))
         )
     )
 
-    ;; Azione: Muovi una crate pesante con due mover
     (:durative-action move-heavy-crate
         :parameters (?m1 - mover ?m2 - mover ?c - crate)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
@@ -130,7 +121,6 @@
         )
     )
 
-    ;; Azione: Muovi una crate leggera con due mover
     (:durative-action move-light-crate-two-robots
         :parameters (?m1 - mover ?m2 - mover ?c - crate)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 150))
@@ -142,7 +132,7 @@
             (at start (free ?m1))
             (at start (free ?m2))
             (at start (light ?c))
-            (at start (not-group-crate ?c)) ; La crate non è parte di un gruppo
+            (at start (not-group-crate ?c))
         )
         :effect (and
             (at start (not (free ?m1)))
@@ -159,41 +149,36 @@
         )
     )
 
-    ;; Azione: Carica una crate sulla linea trasportatrice
     (:durative-action load
         :parameters (?loader - loader ?c - crate)
         :duration (= ?duration 4)
         :condition (and
             (at start (crate-at-loading-bay ?c))
-            (at start (loader-bay-free ?loader)) ; La zona di carico è libera
-            (at start (can-load-heavy ?loader)) ; Il loader è in grado di caricare casse pesanti
+            (at start (loader-bay-free ?loader))
+            (at start (can-load-heavy ?loader))
         )
         :effect (and
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c))) ; La crate non è più in loading bay
-            (at end (loader-bay-free ?loader))             ; La zona di carico risulta libera alla fine
+            (at end (not (crate-at-loading-bay ?c)))
+            (at end (loader-bay-free ?loader))
         )
     )
 
-        ;; Azione: Carica una crate sulla linea trasportatrice
     (:durative-action load-light-crate
-        :parameters (?c -crate ?loader - loader)
+        :parameters (?c - crate ?loader - loader)
         :duration (= ?duration 4)
         :condition (and
             (at start (crate-at-loading-bay ?c))
-            (at start (loader-bay-free ?loader)) ; La zona di carico è libera
-            (at start (light ?c)) ; La crate è leggera
-            ;(= ?loader loader2) ; Il loader è il secondo
+            (at start (loader-bay-free ?loader))
+            (at start (light ?c))
         )
         :effect (and
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))        ; La crate non è più in loading bay
-            (at end (loader-bay-free ?loader))             ; La zona di carico risulta libera alla fine
+            (at end (not (crate-at-loading-bay ?c)))
+            (at end (loader-bay-free ?loader))
         )
     )
 
-
-    ;; Azione: Muovi una crate leggera con due mover
     (:durative-action move-light-group
         :parameters (?m1 - mover ?c - crate ?g - group)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
@@ -202,9 +187,7 @@
             (at start (mover-not-at-loading-bay ?m1))
             (at start (free ?m1))
             (at start (light ?c))
-            
-            (at start (crate-group ?c ?g)) ; La crate è parte del gruppo A                
-            
+            (at start (crate-group ?c ?g))
         )
         :effect (and
             (at start (not (free ?m1)))
@@ -214,11 +197,9 @@
             (at end (not-at ?m1 ?c))
             (at end (crate-at-loading-bay ?c))
             (at end (increase (moved-group ?g) 1))
-
         )
     )
 
-    ;; Azione: Muovi una crate leggera con due mover
     (:durative-action move-heavy-group
         :parameters (?m1 - mover ?c - crate ?g - group)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
@@ -227,9 +208,7 @@
             (at start (mover-not-at-loading-bay ?m1))
             (at start (free ?m1))
             (at start (heavy ?c))
-            
-            (at start (crate-group ?c ?g)) ; La crate è parte del gruppo A                
-            
+            (at start (crate-group ?c ?g))
         )
         :effect (and
             (at start (not (free ?m1)))
@@ -239,19 +218,14 @@
             (at end (not-at ?m1 ?c))
             (at end (crate-at-loading-bay ?c))
             (at end (increase (moved-group ?g) 1))
-
         )
     )
 
     (:action finalize-group
-        :parameters ( ?g - group)
+        :parameters (?g - group)
         :precondition (>= (moved-group ?g) (total-group ?g))
-            ;(crate-group ?c ?g)
-            ;(loaded ?c)
-        
         :effect (and 
-            (group-complete ?g) ; Il gruppo è completo
+            (group-complete ?g)
         )
     )
-    
 )
