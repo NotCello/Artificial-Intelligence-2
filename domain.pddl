@@ -159,7 +159,7 @@
         )
         :effect (and
             
-            ;perché non se si usa over all non funziona
+            
             
             (at start (not (is-loader-free ?loader)))            
 
