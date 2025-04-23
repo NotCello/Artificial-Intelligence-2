@@ -4,7 +4,7 @@
     ; Objects in the problem
     (:objects
         mover1 mover2 - mover
-        loader - loader
+        loader1 loader2 - loader
         crate1 crate2 crate3 crate4 - crate
     )
 
@@ -72,7 +72,8 @@
         (= (distance crate4) 10)
 
         ; Loading bay is initially free
-        (loading-bay-free)
+        (is-loader-free loader1)
+        (is-loader-free loader2)
 
         ; Crates are initially not loaded
         (not (loaded crate1))

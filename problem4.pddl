@@ -129,13 +129,16 @@
         (=(moved-group groupA) 0)
         (=(moved-group groupB) 0)
 
-        (loader-bay-free loader1)
-        (loader-bay-free loader2)  
+          
         (can-load-heavy loader1)
         (not(can-load-heavy loader2))
 
         (not (group-complete groupA))
         (not (group-complete groupB))
+
+        (is-loader-free loader1)
+        (is-loader-free loader2)
+        
 
 
     )

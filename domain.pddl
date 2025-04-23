@@ -21,10 +21,10 @@
         (light ?c - crate)
         (heavy ?c - crate)
         (group-complete ?g - group)
-        (loader-bay-free ?l - loader)
         (can-load-heavy ?l - loader)
         (crate-group ?c - crate ?g - group)
         (not-group-crate ?c - crate)
+        (is-loader-free ?l - loader)
     )
 
     (:functions
@@ -154,13 +154,19 @@
         :duration (= ?duration 4)
         :condition (and
             (at start (crate-at-loading-bay ?c))
-            (at start (loader-bay-free ?loader))
             (at start (can-load-heavy ?loader))
+            (at start (is-loader-free ?loader))        
         )
         :effect (and
+            
+            ;perché non se si usa over all non funziona
+            
+            (at start (not (is-loader-free ?loader)))            
+
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))
-            (at end (loader-bay-free ?loader))
+            (at end (not (crate-at-loading-bay ?c)))        
+            (at end (is-loader-free ?loader))
+            
         )
     )
 
@@ -168,14 +174,19 @@
         :parameters (?c - crate ?loader - loader)
         :duration (= ?duration 4)
         :condition (and
-            (at start (crate-at-loading-bay ?c))
-            (at start (loader-bay-free ?loader))
-            (at start (light ?c))
+            (at start (crate-at-loading-bay ?c))           
+            (at start (light ?c))            
+            
+            (at start (is-loader-free ?loader))
         )
         :effect (and
+            
+            (at start (not (is-loader-free ?loader)))            
+
             (at end (loaded ?c))
             (at end (not (crate-at-loading-bay ?c)))
-            (at end (loader-bay-free ?loader))
+            (at end (is-loader-free ?loader))            
+            
         )
     )
 
