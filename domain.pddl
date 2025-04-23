@@ -69,6 +69,7 @@
             (at end (not (mover-at-loading-bay ?m)))
             (at end (not(not-at ?m ?c)))
             (at end (mover-not-at-loading-bay ?m))
+            
         )
     )
 
@@ -117,12 +118,42 @@
             (at end (not (at ?m2 ?c)))
             (at end (not-at ?m1 ?c))
             (at end (not-at ?m2 ?c))
-            (at end (crate-at-loading-bay ?c))
+            
+        )
+    )
+
+    (:durative-action move-heavy-group
+        :parameters (?m1 - mover ?m2 - mover ?c - crate ?g - group)
+        :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
+        :condition (and
+            (at start (at ?m1 ?c))
+            (at start (at ?m2 ?c))
+            (at start (free ?m1))
+            (at start (free ?m2))
+            (at start (mover-not-at-loading-bay ?m1))
+            (at start (mover-not-at-loading-bay ?m2))
+            (at start (heavy ?c))
+            (at start (crate-group ?c ?g))
+            
+        )
+        :effect (and
+            (at start (not (free ?m1)))
+            (at start (not (free ?m2)))
+            (at end (free ?m1))
+            (at end (free ?m2))
+            (at end (mover-at-loading-bay ?m1))
+            (at end (mover-at-loading-bay ?m2))
+            (at end (not (at ?m1 ?c)))
+            (at end (not (at ?m2 ?c)))
+            (at end (not-at ?m1 ?c))
+            (at end (not-at ?m2 ?c))
+            (at end (crate-at-loading-bay ?c))            
+            (at end (increase (moved-group ?g) 1))
         )
     )
 
     (:durative-action move-light-crate-two-robots
-        :parameters (?m1 - mover ?m2 - mover ?c - crate)
+        :parameters (?m1 - mover ?m2 - mover ?c - crate ?g - group)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 150))
         :condition (and
             (at start (at ?m1 ?c))
@@ -146,6 +177,7 @@
             (at end (not-at ?m1 ?c))
             (at end (not-at ?m2 ?c))
             (at end (crate-at-loading-bay ?c))
+            
         )
     )
 
@@ -211,26 +243,7 @@
         )
     )
 
-    (:durative-action move-heavy-group
-        :parameters (?m1 - mover ?c - crate ?g - group)
-        :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
-        :condition (and
-            (at start (at ?m1 ?c))
-            (at start (mover-not-at-loading-bay ?m1))
-            (at start (free ?m1))
-            (at start (heavy ?c))
-            (at start (crate-group ?c ?g))
-        )
-        :effect (and
-            (at start (not (free ?m1)))
-            (at end (free ?m1))
-            (at end (mover-at-loading-bay ?m1))
-            (at end (not (at ?m1 ?c)))
-            (at end (not-at ?m1 ?c))
-            (at end (crate-at-loading-bay ?c))
-            (at end (increase (moved-group ?g) 1))
-        )
-    )
+    
 
     (:action finalize-group
         :parameters (?g - group)

@@ -71,10 +71,6 @@
         (= (distance crate3) 30)
         (= (distance crate4) 10)
 
-        ; Loading bay is initially free
-        (is-loader-free loader1)
-        (is-loader-free loader2)
-
         ; Crates are initially not loaded
         (not (loaded crate1))
         (not (loaded crate2))
@@ -84,6 +80,18 @@
         (crate-group crate1 groupA)
         (crate-group crate2 groupA)
         (crate-group crate3 groupA)
+        (not (crate-group crate1 groupB))
+        (not (crate-group crate2 groupB))
+        (not (crate-group crate3 groupB))
+
+        (not (crate-group crate4 groupA))
+        (not (crate-group crate4 groupB))
+
+        (not (not-group-crate crate1))
+        (not (not-group-crate crate2))
+        (not (not-group-crate crate3))
+        (not-group-crate crate4)
+
         
 
         (=(total-group groupA) 3)
@@ -91,6 +99,16 @@
 
         (=(moved-group groupA) 0)
         (=(moved-group groupB) 0)
+
+        (can-load-heavy loader1)
+        (not(can-load-heavy loader2))
+
+        (not (group-complete groupA))
+        (not (group-complete groupB))
+
+        (is-loader-free loader1)
+        (is-loader-free loader2)
+        
 
 
     )

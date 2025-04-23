@@ -89,9 +89,6 @@
         (= (distance crate5) 30)
         (= (distance crate6) 10)
 
-        ; Loading bay is initially free
-        ;(loading-bay-free)
-
         ; Crates are initially not loaded
         (not (loaded crate1))
         (not (loaded crate2))
