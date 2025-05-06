@@ -27,6 +27,8 @@
         (is-loader-free ?l - loader)
         (not-cappello ?l - loader)
         (cappello ?l - loader ?g - group)
+        (fragile ?c - crate)
+        (not-fragile ?c - crate)
     )
 
     (:functions
@@ -63,6 +65,7 @@
             (at start (mover-not-at-loading-bay ?m))
             (at start (light ?c))
             (at start (at ?m ?c))
+            (at start (not-fragile ?c))
             (at start (> (distance ?c) 0))
         )
         :effect (and
@@ -86,6 +89,7 @@
             (at start (mover-not-at-loading-bay ?m1))
             (at start (mover-not-at-loading-bay ?m2))
             (at start (heavy ?c))
+
         )
         :effect (and
             (at start (not (free ?m1)))
@@ -140,6 +144,7 @@
             (at start (is-loader-free ?loader))    
             (at start (not-group-crate ?c))    
             (at start (not-cappello ?loader))
+            (at start (not-fragile ?c))
         )
         :effect (and
       
@@ -158,6 +163,28 @@
             (at start (crate-at-loading-bay ?c))           
             (at start (light ?c))            
             
+            (at start (is-loader-free ?loader))
+            (at start (not-group-crate ?c))
+            (at start (not-cappello ?loader))
+            (at start (not-fragile ?c))
+        )
+        :effect (and
+            
+            (at start (not (is-loader-free ?loader)))            
+
+            (at end (loaded ?c))
+            (at end (not (crate-at-loading-bay ?c)))
+            (at end (is-loader-free ?loader))            
+
+        )
+    )
+
+    (:durative-action load-fragile-crate
+        :parameters (?c - crate ?loader - loader)
+        :duration (= ?duration 6)
+        :condition (and
+            (at start (crate-at-loading-bay ?c))           
+            (at start (fragile ?c))            
             (at start (is-loader-free ?loader))
             (at start (not-group-crate ?c))
             (at start (not-cappello ?loader))
@@ -182,6 +209,7 @@
             (at start (is-loader-free ?loader)) 
             (at start (crate-group ?c ?g))
             (at start (cappello ?loader ?g)) 
+            (at start (not-fragile ?c))
                   
         )
         :effect (and
@@ -202,6 +230,30 @@
         :condition (and
             (at start (crate-at-loading-bay ?c))           
             (at start (light ?c))            
+            (at start (is-loader-free ?loader))
+            (at start (crate-group ?c ?g))
+            (at start (cappello ?loader ?g)) 
+            (at start (not-fragile ?c))
+
+        )
+        :effect (and
+            
+            (at start (not (is-loader-free ?loader)))            
+
+            (at end (loaded ?c))
+            (at end (not (crate-at-loading-bay ?c)))
+            (at end (is-loader-free ?loader))       
+            (at end (increase (loaded-group ?g) 1))
+     
+        )
+    )
+     
+     (:durative-action load-fragile-crate-group
+        :parameters (?c - crate ?loader - loader ?g - group)
+        :duration (= ?duration 6)
+        :condition (and
+            (at start (crate-at-loading-bay ?c))           
+            (at start (fragile ?c))            
             (at start (is-loader-free ?loader))
             (at start (crate-group ?c ?g))
             (at start (cappello ?loader ?g)) 
