@@ -77,7 +77,14 @@
         (is-loader-free loader2)
 
         (not-cappello loader1)
-        (not-cappello loader2)               
+        (not-cappello loader2)
+
+        (not-fragile crate1)
+        (fragile crate2)    
+        (fragile crate3)
+        (fragile crate4)    
+        (fragile crate5)
+        (not-fragile crate6)    
     )
 
     ; Goal state
