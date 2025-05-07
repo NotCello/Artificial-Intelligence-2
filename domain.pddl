@@ -231,7 +231,7 @@
         )
     )
      
-     (:durative-action load-heavy-fragile-crate-group
+     (:durative-action load-heavy-fragile-group
         :parameters (?c - crate ?loader - loader ?g - group)
         :duration (= ?duration 6)
         :condition (and
@@ -278,7 +278,7 @@
     )
      
      
-     (:durative-action load-fragile-crate-group
+     (:durative-action load-fragile-group
         :parameters (?c - crate ?loader - loader ?g - group)
         :duration (= ?duration 6)
         :condition (and

@@ -44,6 +44,8 @@
 
         (not-cappello loader1)
         (not-cappello loader2) 
+        (not-fragile crate1)
+        (not-fragile crate2)
     )
 
     (:goal
