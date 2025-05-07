@@ -53,6 +53,10 @@
         (not-together mover1)
         (not-together mover2)
 
+        (not-charging mover1)
+        (not-charging mover2)
+        (= (battery mover1) 20)
+        (= (battery mover2) 20)
         
 )
 
