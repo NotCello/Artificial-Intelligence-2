@@ -36,6 +36,8 @@
         (not-together ?m - mover)
 
         (mover-with-crate ?m - mover ?c - crate)
+        (is-charging ?m - mover)
+        (not-charging ?m - mover)
     )
         
     
@@ -45,6 +47,7 @@
         (weight ?c - crate)
         (total-group ?g - group)
         (loaded-group ?g - group)
+        (battery ?m - mover)
     )
 
     (:durative-action move-to-crate
@@ -54,6 +57,8 @@
             (at start (free ?m))
             (at start (mover-at-loading-bay ?m))
             (at start (not-at ?m ?c))
+            (at start (>= (battery ?m) (/ (distance ?c) 10)))  
+            (at start (not-charging ?m))   
         )
         :effect (and
             (at start (not (free ?m)))
@@ -62,6 +67,7 @@
             (at end (not (mover-at-loading-bay ?m)))
             (at end (not(not-at ?m ?c)))
             (at end (mover-not-at-loading-bay ?m))
+            (at end (decrease (battery ?m) (/ (distance ?c) 10)))
         )
     )
 
@@ -76,6 +82,7 @@
             (at start (at ?m ?c))
             (at start (not-fragile ?c))
             (at start (> (distance ?c) 0))
+            (at start (>= (battery ?m) (/ (* (distance ?c) (weight ?c)) 100)))
             
         )
         :effect (and
@@ -88,6 +95,7 @@
             (at end (mover-at-loading-bay ?m))
 
             (at end (mover-with-crate ?m ?c))
+            (at end (decrease (battery ?m) (/ (* (distance ?c) (weight ?c)) 100)))
             
         )
     )
@@ -103,6 +111,8 @@
             (at start (mover-not-at-loading-bay ?m1))
             (at start (mover-not-at-loading-bay ?m2))
             (at start (heavy ?c))
+            (at start (>= (battery ?m1) (/ (* (distance ?c) (weight ?c)) 100)))
+            (at start (>= (battery ?m2) (/ (* (distance ?c) (weight ?c)) 100)))
 
         )
         :effect (and
@@ -126,6 +136,9 @@
 
             (at end (mover-with-crate ?m1 ?c))
             (at end (mover-with-crate ?m2 ?c))
+
+            (at end (decrease (battery ?m1) (/ (* (distance ?c) (weight ?c)) 100)))
+            (at end (decrease (battery ?m2) (/ (* (distance ?c) (weight ?c)) 100)))
             
         )
     )
@@ -141,6 +154,9 @@
             (at start (free ?m1))
             (at start (free ?m2))
             (at start (light ?c))
+            (at start (>= (battery ?m1) (/ (* (distance ?c) (weight ?c)) 150)))
+            (at start (>= (battery ?m2) (/ (* (distance ?c) (weight ?c)) 150)))
+
         )
         :effect (and
             
@@ -162,6 +178,10 @@
 
             (at end (mover-with-crate ?m1 ?c))
             (at end (mover-with-crate ?m2 ?c))
+
+            (at end (decrease (battery ?m1) (/ (* (distance ?c) (weight ?c)) 150)))
+            (at end (decrease (battery ?m2) (/ (* (distance ?c) (weight ?c)) 150)))
+
         )
     )
 
@@ -459,5 +479,25 @@
             (not (mover-with-crate ?m2 ?c))
              
         )             
-    )     
+    ) 
+
+    (:durative-action charge-battery
+        :parameters (?m - mover ?lb - loading-bay)
+        :duration (= ?duration 5)
+        :condition (and 
+            (at start (mover-at-loading-bay ?m))
+            (at start (not-charging ?m))
+        )
+        :effect (and 
+            
+        (at end (mover-at-loading-bay ?m))
+        (at end (assign (battery ?m) 20))
+        (at start (is-charging ?m))
+        (at end (not (is-charging ?m)))
+        (at end (not-charging ?m))
+
+    )
+        
+)
+        
 )
