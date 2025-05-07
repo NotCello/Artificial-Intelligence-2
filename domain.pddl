@@ -14,6 +14,7 @@
         (at ?m - mover ?c - crate)
         (not-at ?m - mover ?c - crate)
         (free ?m - mover)
+        (not-free ?m - mover)  
         (loaded ?c - crate)
         (mover-at-loading-bay ?m - mover)
         (mover-not-at-loading-bay ?m - mover)
@@ -29,7 +30,15 @@
         (cappello ?l - loader ?g - group)
         (fragile ?c - crate)
         (not-fragile ?c - crate)
+        (loading-bay-free ?lb - loading-bay)
+        (not-loading-bay-free ?lb - loading-bay) 
+        (together ?m1 - mover ?m2 - mover)
+        (not-together ?m - mover)
+
+        (mover-with-crate ?m - mover ?c - crate)
     )
+        
+    
 
     (:functions
         (distance ?c - crate)
@@ -67,14 +76,19 @@
             (at start (at ?m ?c))
             (at start (not-fragile ?c))
             (at start (> (distance ?c) 0))
+            
         )
         :effect (and
+            
             (at start (not (free ?m)))
-            (at end (free ?m))
+            (at start (not-free ?m))
+            
             (at end (not (at ?m ?c)))
             (at end (not-at ?m ?c))
             (at end (mover-at-loading-bay ?m))
-            (at end (crate-at-loading-bay ?c))
+
+            (at end (mover-with-crate ?m ?c))
+            
         )
     )
 
@@ -92,17 +106,26 @@
 
         )
         :effect (and
+            
             (at start (not (free ?m1)))
+            (at start (not-free ?m1))
             (at start (not (free ?m2)))
-            (at end (free ?m1))
-            (at end (free ?m2))
+            (at start (not-free ?m2))
+
+
             (at end (mover-at-loading-bay ?m1))
             (at end (mover-at-loading-bay ?m2))
             (at end (not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
             (at end (not-at ?m1 ?c))
             (at end (not-at ?m2 ?c))
-            (at end (crate-at-loading-bay ?c))
+            
+            (at end (together ?m1 ?m2))
+            (at end (not (not-together ?m1)))
+            (at end (not (not-together ?m2)))
+
+            (at end (mover-with-crate ?m1 ?c))
+            (at end (mover-with-crate ?m2 ?c))
             
         )
     )
@@ -120,18 +143,25 @@
             (at start (light ?c))
         )
         :effect (and
+            
             (at start (not (free ?m1)))
+            (at start (not-free ?m1))
             (at start (not (free ?m2)))
-            (at end (free ?m1))
-            (at end (free ?m2))
+            (at start (not-free ?m2))
+
             (at end (mover-at-loading-bay ?m1))
             (at end (mover-at-loading-bay ?m2))
             (at end (not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
             (at end (not-at ?m1 ?c))
             (at end (not-at ?m2 ?c))
-            (at end (crate-at-loading-bay ?c))
             
+            (at end (together ?m1 ?m2))
+            (at end (not (not-together ?m1)))
+            (at end (not (not-together ?m2)))
+
+            (at end (mover-with-crate ?m1 ?c))
+            (at end (mover-with-crate ?m2 ?c))
         )
     )
 
@@ -182,7 +212,7 @@
     
 
      (:durative-action load-group
-        :parameters (?loader - loader ?c - crate ?g - group)
+        :parameters (?loader - loader ?c - crate ?g - group ?lb - loading-bay)
         :duration (= ?duration 4)
         :condition (and
             
@@ -192,6 +222,7 @@
             (at start (crate-group ?c ?g))
             (at start (cappello ?loader ?g)) 
             (at start (not-fragile ?c))
+            (at start (not-loading-bay-free ?lb))
                   
         )
         :effect (and
@@ -202,12 +233,15 @@
             (at end (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
             (at end (increase (loaded-group ?g) 1))
-
+            (at start (loading-bay-free ?lb))
+            (at end (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))
+            (at end (not (not-loading-bay-free ?lb)))
         )
     )
      
      (:durative-action load-light-crate-group
-        :parameters (?c - crate ?loader - loader ?g - group)
+        :parameters (?c - crate ?loader - loader ?g - group ?lb - loading-bay)
         :duration (= ?duration 4)
         :condition (and
             
@@ -227,12 +261,14 @@
             (at end (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
+            (at start (loading-bay-free ?lb))
+            (at end (loading-bay-free ?lb))
      
         )
     )
      
      (:durative-action load-heavy-fragile-group
-        :parameters (?c - crate ?loader - loader ?g - group)
+        :parameters (?c - crate ?loader - loader ?g - group ?lb - loading-bay)
         :duration (= ?duration 6)
         :condition (and
             
@@ -252,12 +288,14 @@
             (at end (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
+            (at start (loading-bay-free ?lb))
+            (at end (loading-bay-free ?lb))
      
         )
      )
 
      (:durative-action load-fragile-crate
-        :parameters (?c - crate ?loader - loader)
+        :parameters (?c - crate ?loader - loader ?lb - loading-bay)
         :duration (= ?duration 6)
         :condition (and
             
@@ -272,14 +310,16 @@
             (at start (not (is-loader-free ?loader)))            
             (at end (loaded ?c))
             (at end (not (crate-at-loading-bay ?c)))
-            (at end (is-loader-free ?loader))            
+            (at end (is-loader-free ?loader)) 
+            (at start (loading-bay-free ?lb))
+            (at end (loading-bay-free ?lb))           
 
         )
     )
      
      
      (:durative-action load-fragile-group
-        :parameters (?c - crate ?loader - loader ?g - group)
+        :parameters (?c - crate ?loader - loader ?g - group ?lb - loading-bay)
         :duration (= ?duration 6)
         :condition (and
             
@@ -298,12 +338,14 @@
             (at end (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
+            (at start (loading-bay-free ?lb))
+            (at end (loading-bay-free ?lb))
      
         )
     )
      
      (:durative-action load-fragile-heavy-create
-        :parameters (?loader - loader ?c - crate)
+        :parameters (?loader - loader ?c - crate ?lb - loading-bay)
         :duration (= ?duration 6)
         :condition (and
             
@@ -320,6 +362,8 @@
             (at end (loaded ?c))
             (at end (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
+            (at start (loading-bay-free ?lb))
+            (at end (loading-bay-free ?lb))
             
         )
     )
@@ -348,5 +392,72 @@
         :effect (and (not (cappello ?l1 ?g)) (not (cappello ?l2 ?g))
                     (not-cappello ?l1) (not-cappello ?l2))
     )
-    
+
+
+    (:action drop
+        :parameters (?m - mover ?c - crate ?lb - loading-bay )
+        :precondition (and 
+            
+            (not-at ?m ?c)
+            (mover-at-loading-bay ?m) 
+            (not-free ?m)
+            (loading-bay-free ?lb)
+            (not-together ?m)
+            (mover-with-crate ?m ?c)
+            
+            )
+        
+        :effect (and 
+            
+             (crate-at-loading-bay ?c)
+             (free ?m)
+             (not (not-free ?m))
+             (not-loading-bay-free ?lb)
+             (not (loading-bay-free ?lb))
+             (not (mover-with-crate ?m ?c))
+
+             
+        )             
+    )     
+
+
+    (:action drop-together
+        :parameters (?m1 ?m2 - mover ?c - crate ?lb - loading-bay )
+        :precondition (and 
+            
+            (not-at ?m1 ?c)
+            (mover-at-loading-bay ?m1) 
+            (not-free ?m1)
+
+            (not-at ?m2 ?c)
+            (mover-at-loading-bay ?m2) 
+            (not-free ?m2)
+
+            (loading-bay-free ?lb)
+            (together ?m1 ?m2)
+
+            (mover-with-crate ?m1 ?c)
+            (mover-with-crate ?m2 ?c)
+            
+            )
+        
+        :effect (and 
+            
+             (crate-at-loading-bay ?c)
+             (free ?m1)
+             (not (not-free ?m1))
+             (free ?m2)
+             (not (not-free ?m2))
+             (not-loading-bay-free ?lb)
+             (not (loading-bay-free ?lb))
+
+            (not-together ?m1)
+            (not-together ?m2)
+            (not (together ?m1 ?m2))
+
+            (not (mover-with-crate ?m1 ?c))
+            (not (mover-with-crate ?m2 ?c))
+             
+        )             
+    )     
 )

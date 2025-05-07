@@ -6,10 +6,12 @@
         mover1 mover2 - mover
         loader1 loader2 - loader
         crate1 crate2 crate3 - crate
+        loading-bay - loading-bay
     )
 
     ; Initial state
     (:init
+        (loading-bay-free loading-bay)
         ; Robots start at the loading bay
         (mover-at-loading-bay mover1)
         (mover-at-loading-bay mover2)
@@ -62,6 +64,9 @@
         (fragile crate2)
         (not-fragile crate1)
         (not-fragile crate3)
+
+        (not-together mover1)
+        (not-together mover2)
     )
 
     ; Goal state

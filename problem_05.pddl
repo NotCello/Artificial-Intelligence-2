@@ -5,9 +5,12 @@
         mover1 mover2 - mover
         loader1 loader2 - loader
         crate1 crate2 - crate
+        loading-bay - loading-bay
     )
 
     (:init
+        
+        (loading-bay-free loading-bay)
         (mover-at-loading-bay mover1)
         (mover-at-loading-bay mover2)
         
@@ -46,7 +49,12 @@
         (not-cappello loader2) 
         (not-fragile crate1)
         (not-fragile crate2)
-    )
+
+        (not-together mover1)
+        (not-together mover2)
+
+        
+)
 
     (:goal
         (and
