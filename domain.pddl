@@ -201,7 +201,7 @@
       
             (at start (not (is-loader-free ?loader)))            
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))        
+            (at start (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
             
         )
@@ -223,7 +223,7 @@
             
             (at start (not (is-loader-free ?loader)))            
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))
+            (at start (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))            
 
         )
@@ -242,7 +242,6 @@
             (at start (crate-group ?c ?g))
             (at start (cappello ?loader ?g)) 
             (at start (not-fragile ?c))
-            (at start (not-loading-bay-free ?lb))
                   
         )
         :effect (and
@@ -250,7 +249,7 @@
             (at start (not (is-loader-free ?loader)))            
 
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))        
+            (at start (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
@@ -278,7 +277,7 @@
             (at start (not (is-loader-free ?loader)))            
 
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))
+            (at start (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
@@ -305,7 +304,7 @@
             (at start (not (is-loader-free ?loader)))            
 
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))
+            (at start (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
@@ -329,7 +328,7 @@
             
             (at start (not (is-loader-free ?loader)))            
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))
+            (at start (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader)) 
             (at start (loading-bay-free ?lb))
             (at end (loading-bay-free ?lb))           
@@ -355,7 +354,7 @@
             (at start (not (is-loader-free ?loader)))            
 
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))
+            (at start (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
@@ -380,7 +379,7 @@
       
             (at start (not (is-loader-free ?loader)))            
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c)))        
+            (at start (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
             (at start (loading-bay-free ?lb))
             (at end (loading-bay-free ?lb))
@@ -418,7 +417,6 @@
         :parameters (?m - mover ?c - crate ?lb - loading-bay )
         :precondition (and 
             
-            (not-at ?m ?c)
             (mover-at-loading-bay ?m) 
             (not-free ?m)
             (loading-bay-free ?lb)
@@ -445,11 +443,9 @@
         :parameters (?m1 ?m2 - mover ?c - crate ?lb - loading-bay )
         :precondition (and 
             
-            (not-at ?m1 ?c)
             (mover-at-loading-bay ?m1) 
             (not-free ?m1)
 
-            (not-at ?m2 ?c)
             (mover-at-loading-bay ?m2) 
             (not-free ?m2)
 
