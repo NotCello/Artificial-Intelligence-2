@@ -12,6 +12,7 @@ infatti l'azione move-to-crate ha come effetto not(mover-at-loading-bay) solo at
 
 
 # Flowchart
+```mermaid
 flowchart TD
     %% Main states
     Start([Start]) --> Init[Initialize Warehouse]
@@ -80,3 +81,5 @@ flowchart TD
     class RobotState,CrateState,LoaderState,GroupComplete,LoadedCrates,NeedCharge state;
     class MoveR,MoveLightC,MoveHeavyC,MoveLightTwoR,DropC,DropTogetherC,ChargeB,LoadC,LoadLightC,LoadGroupC,LoadLightGroupC,LoadFragileC,LoadFragileGroupC,LoadHeavyFragileG,LoadFragileHeavyC,MettiCappello,TogliCappello,FinalizeG action;
     class MoveCrate,LoadingAction decision;
+
+```
