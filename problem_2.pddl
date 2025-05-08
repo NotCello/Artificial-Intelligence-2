@@ -1,4 +1,4 @@
-(define (problem warehouse-problem-1)
+(define (problem warehouse-problem-2)
     (:domain warehouse-domain)
 
     ; Objects in the problem
@@ -81,6 +81,9 @@
         (not-charging mover2)
         (= (battery mover1) 20)
         (= (battery mover2) 20)    
+        
+        (not-moving mover1)
+        (not-moving mover2)
     )
 
     ; Goal state

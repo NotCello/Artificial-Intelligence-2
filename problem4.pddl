@@ -1,4 +1,4 @@
-(define (problem warehouse-problem-1)
+(define (problem warehouse-problem-4)
     (:domain warehouse-domain)
 
     ; Objects in the problem
@@ -59,12 +59,10 @@
 
 
         (crate-group crate1 groupA)
-        (crate-group crate2 groupA)
- 
+        (crate-group crate2 groupA) 
         (crate-group crate3 groupB)
         (crate-group crate4 groupB)
-        (crate-group crate5 groupB)
-   
+        (crate-group crate5 groupB)   
         (not-group-crate crate6)
 
         (=(total-group groupA) 2)
@@ -95,6 +93,9 @@
         (not-charging mover2)
         (=(battery mover1) 20)
         (=(battery mover2) 20)
+        
+        (not-moving mover1)
+        (not-moving mover2)
     )
 
     ; Goal state

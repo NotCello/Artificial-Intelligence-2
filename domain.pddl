@@ -38,6 +38,8 @@
         (mover-with-crate ?m - mover ?c - crate)
         (is-charging ?m - mover)
         (not-charging ?m - mover)
+        (is-moving ?m - mover)
+        (not-moving ?m - mover)
     )
         
     
@@ -68,6 +70,10 @@
             (at end (not(not-at ?m ?c)))
             (at end (mover-not-at-loading-bay ?m))
             (at end (decrease (battery ?m) (/ (distance ?c) 10)))
+            (at start (is-moving ?m))
+            (at end (not (is-moving ?m)))
+            (at start (not(not-moving ?m)))
+            (at end (not-moving ?m))
         )
     )
 
@@ -96,7 +102,10 @@
 
             (at end (mover-with-crate ?m ?c))
             (at end (decrease (battery ?m) (/ (* (distance ?c) (weight ?c)) 100)))
-            
+            (at start (is-moving ?m))
+            (at end (not (is-moving ?m)))
+            (at start (not(not-moving ?m)))
+            (at end (not-moving ?m))
         )
     )
 
@@ -140,6 +149,14 @@
             (at end (decrease (battery ?m1) (/ (* (distance ?c) (weight ?c)) 100)))
             (at end (decrease (battery ?m2) (/ (* (distance ?c) (weight ?c)) 100)))
             
+            (at start (is-moving ?m1))
+            (at end (not (is-moving ?m1)))
+            (at start (not(not-moving ?m1)))
+            (at end (not-moving ?m1))
+            (at start (is-moving ?m2))
+            (at end (not (is-moving ?m2)))
+            (at start (not(not-moving ?m2)))
+            (at end (not-moving ?m2))
         )
     )
 
@@ -182,11 +199,19 @@
             (at end (decrease (battery ?m1) (/ (* (distance ?c) (weight ?c)) 150)))
             (at end (decrease (battery ?m2) (/ (* (distance ?c) (weight ?c)) 150)))
 
+            (at start (is-moving ?m1))
+            (at end (not (is-moving ?m1)))
+            (at start (not(not-moving ?m1)))
+            (at end (not-moving ?m1))
+            (at start (is-moving ?m2))
+            (at end (not (is-moving ?m2)))
+            (at start (not(not-moving ?m2)))
+            (at end (not-moving ?m2))
         )
     )
 
     (:durative-action load
-        :parameters (?loader - loader ?c - crate)
+        :parameters (?loader - loader ?c - crate ?lb - loading-bay)
         :duration (= ?duration 4)
         :condition (and
             
@@ -203,12 +228,14 @@
             (at end (loaded ?c))
             (at start (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
+            (at start (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))
             
         )
     )
 
     (:durative-action load-light-crate
-        :parameters (?c - crate ?loader - loader)
+        :parameters (?c - crate ?loader - loader ?lb - loading-bay)
         :duration (= ?duration 4)
         :condition (and
             
@@ -224,7 +251,9 @@
             (at start (not (is-loader-free ?loader)))            
             (at end (loaded ?c))
             (at start (not (crate-at-loading-bay ?c)))
-            (at end (is-loader-free ?loader))            
+            (at end (is-loader-free ?loader))      
+            (at start (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))      
 
         )
     )
@@ -253,9 +282,7 @@
             (at end (is-loader-free ?loader))
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
-            (at end (loading-bay-free ?lb))
             (at start (not (not-loading-bay-free ?lb)))
-            (at end (not (not-loading-bay-free ?lb)))
         )
     )
      
@@ -281,7 +308,7 @@
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
-            (at end (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))
      
         )
     )
@@ -308,7 +335,7 @@
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
-            (at end (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))
      
         )
      )
@@ -331,7 +358,7 @@
             (at start (not (crate-at-loading-bay ?c)))
             (at end (is-loader-free ?loader)) 
             (at start (loading-bay-free ?lb))
-            (at end (loading-bay-free ?lb))           
+            (at start (not (not-loading-bay-free ?lb)))          
 
         )
     )
@@ -358,7 +385,7 @@
             (at end (is-loader-free ?loader))       
             (at end (increase (loaded-group ?g) 1))
             (at start (loading-bay-free ?lb))
-            (at end (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))
      
         )
     )
@@ -382,7 +409,7 @@
             (at start (not (crate-at-loading-bay ?c)))        
             (at end (is-loader-free ?loader))
             (at start (loading-bay-free ?lb))
-            (at end (loading-bay-free ?lb))
+            (at start (not (not-loading-bay-free ?lb)))
             
         )
     )
@@ -481,19 +508,19 @@
         :parameters (?m - mover ?lb - loading-bay)
         :duration (= ?duration 5)
         :condition (and 
-            (at start (mover-at-loading-bay ?m))
+            (over all (mover-at-loading-bay ?m))
             (at start (not-charging ?m))
+            (over all (not-moving ?m))
         )
-        :effect (and 
-            
-        (at end (mover-at-loading-bay ?m))
-        (at end (assign (battery ?m) 20))
-        (at start (is-charging ?m))
-        (at end (not (is-charging ?m)))
-        (at end (not-charging ?m))
-
-    )
+        :effect (and             
+            (at end (mover-at-loading-bay ?m))
+            (at end (assign (battery ?m) 20))
+            (at start (is-charging ?m))
+            (at end (not (is-charging ?m)))
+            (at start (not (not-charging ?m)))
+            (at end (not-charging ?m))        
+        )
         
-)
+    )
         
 )
