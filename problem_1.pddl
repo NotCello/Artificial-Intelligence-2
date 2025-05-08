@@ -16,14 +16,6 @@
         (mover-at-loading-bay mover1)
         (mover-at-loading-bay mover2)
 
-        ; Initial positions of movers relative to crates
-        (not-at mover1 crate1)
-        (not-at mover2 crate1)
-        (not-at mover1 crate2)
-        (not-at mover2 crate2)
-        (not-at mover1 crate3)
-        (not-at mover2 crate3)
-
         ; Robots are free
         (free mover1)
         (free mover2)

@@ -12,12 +12,9 @@
 
     (:predicates
         (at ?m - mover ?c - crate)
-        (not-at ?m - mover ?c - crate)
-        (free ?m - mover)
-        (not-free ?m - mover)  
+        (free ?m - mover) 
         (loaded ?c - crate)
         (mover-at-loading-bay ?m - mover)
-        (mover-not-at-loading-bay ?m - mover)
         (crate-at-loading-bay ?c - crate)
         (light ?c - crate)
         (heavy ?c - crate)
@@ -58,7 +55,6 @@
         :condition (and
             (at start (free ?m))
             (at start (mover-at-loading-bay ?m))
-            (at start (not-at ?m ?c))
             (at start (>= (battery ?m) (/ (distance ?c) 10)))  
             (at start (not-charging ?m))   
         )
@@ -67,8 +63,6 @@
             (at end (at ?m ?c))
             (at end (free ?m))
             (at end (not (mover-at-loading-bay ?m)))
-            (at end (not(not-at ?m ?c)))
-            (at end (mover-not-at-loading-bay ?m))
             (at end (decrease (battery ?m) (/ (distance ?c) 10)))
             (at start (is-moving ?m))
             (at end (not (is-moving ?m)))
@@ -83,7 +77,6 @@
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
         :condition (and
             (at start (free ?m))
-            (at start (mover-not-at-loading-bay ?m))
             (at start (light ?c))
             (at start (at ?m ?c))
             (at start (not-fragile ?c))
@@ -94,12 +87,9 @@
         :effect (and
             
             (at start (not (free ?m)))
-            (at start (not-free ?m))
             
             (at end (not (at ?m ?c)))
-            (at end (not-at ?m ?c))
             (at end (mover-at-loading-bay ?m))
-
             (at end (mover-with-crate ?m ?c))
             (at end (decrease (battery ?m) (/ (* (distance ?c) (weight ?c)) 100)))
             (at start (is-moving ?m))
@@ -117,8 +107,6 @@
             (at start (at ?m2 ?c))
             (at start (free ?m1))
             (at start (free ?m2))
-            (at start (mover-not-at-loading-bay ?m1))
-            (at start (mover-not-at-loading-bay ?m2))
             (at start (heavy ?c))
             (at start (>= (battery ?m1) (/ (* (distance ?c) (weight ?c)) 100)))
             (at start (>= (battery ?m2) (/ (* (distance ?c) (weight ?c)) 100)))
@@ -127,22 +115,17 @@
         :effect (and
             
             (at start (not (free ?m1)))
-            (at start (not-free ?m1))
             (at start (not (free ?m2)))
-            (at start (not-free ?m2))
 
 
             (at end (mover-at-loading-bay ?m1))
             (at end (mover-at-loading-bay ?m2))
             (at end (not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
-            (at end (not-at ?m1 ?c))
-            (at end (not-at ?m2 ?c))
             
             (at end (together ?m1 ?m2))
             (at end (not (not-together ?m1)))
             (at end (not (not-together ?m2)))
-
             (at end (mover-with-crate ?m1 ?c))
             (at end (mover-with-crate ?m2 ?c))
 
@@ -166,8 +149,6 @@
         :condition (and
             (at start (at ?m1 ?c))
             (at start (at ?m2 ?c))
-            (at start (mover-not-at-loading-bay ?m1))
-            (at start (mover-not-at-loading-bay ?m2))
             (at start (free ?m1))
             (at start (free ?m2))
             (at start (light ?c))
@@ -178,21 +159,16 @@
         :effect (and
             
             (at start (not (free ?m1)))
-            (at start (not-free ?m1))
             (at start (not (free ?m2)))
-            (at start (not-free ?m2))
 
             (at end (mover-at-loading-bay ?m1))
             (at end (mover-at-loading-bay ?m2))
             (at end (not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
-            (at end (not-at ?m1 ?c))
-            (at end (not-at ?m2 ?c))
             
             (at end (together ?m1 ?m2))
             (at end (not (not-together ?m1)))
             (at end (not (not-together ?m2)))
-
             (at end (mover-with-crate ?m1 ?c))
             (at end (mover-with-crate ?m2 ?c))
 
@@ -445,7 +421,6 @@
         :precondition (and 
             
             (mover-at-loading-bay ?m) 
-            (not-free ?m)
             (loading-bay-free ?lb)
             (not-together ?m)
             (mover-with-crate ?m ?c)
@@ -456,7 +431,6 @@
             
              (crate-at-loading-bay ?c)
              (free ?m)
-             (not (not-free ?m))
              (not-loading-bay-free ?lb)
              (not (loading-bay-free ?lb))
              (not (mover-with-crate ?m ?c))
@@ -471,14 +445,9 @@
         :precondition (and 
             
             (mover-at-loading-bay ?m1) 
-            (not-free ?m1)
-
             (mover-at-loading-bay ?m2) 
-            (not-free ?m2)
-
             (loading-bay-free ?lb)
             (together ?m1 ?m2)
-
             (mover-with-crate ?m1 ?c)
             (mover-with-crate ?m2 ?c)
             
@@ -488,9 +457,7 @@
             
              (crate-at-loading-bay ?c)
              (free ?m1)
-             (not (not-free ?m1))
              (free ?m2)
-             (not (not-free ?m2))
              (not-loading-bay-free ?lb)
              (not (loading-bay-free ?lb))
 

@@ -13,11 +13,6 @@
         (loading-bay-free loading-bay)
         (mover-at-loading-bay mover1)
         (mover-at-loading-bay mover2)
-        
-        (not-at mover1 crate1)
-        (not-at mover2 crate1)
-        (not-at mover1 crate2)
-        (not-at mover2 crate2)
 
         (free mover1)
         (free mover2)
