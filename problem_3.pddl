@@ -55,8 +55,8 @@
         (is-loader-free loader1)
         (is-loader-free loader2)
 
-        (not-cappello loader1)
-        (not-cappello loader2)
+        (not-cap loader1)
+        (not-cap loader2)
 
         (fragile crate2)
 

@@ -23,8 +23,8 @@
         (crate-group ?c - crate ?g - group)
         (not-group-crate ?c - crate)
         (is-loader-free ?l - loader)
-        (not-cappello ?l - loader)
-        (cappello ?l - loader ?g - group)
+        (not-cap ?l - loader)
+        (cap ?l - loader ?g - group)
         (fragile ?c - crate)
         (not-fragile ?c - crate)
         (loading-bay-free ?lb - loading-bay)
@@ -195,7 +195,7 @@
             (at start (can-load-heavy ?loader))
             (at start (is-loader-free ?loader))    
             (at start (not-group-crate ?c))    
-            (at start (not-cappello ?loader))
+            (at start (not-cap ?loader))
             (at start (not-fragile ?c))
         )
         :effect (and
@@ -219,7 +219,7 @@
             (at start (light ?c))                        
             (at start (is-loader-free ?loader))
             (at start (not-group-crate ?c))
-            (at start (not-cappello ?loader))
+            (at start (not-cap ?loader))
             (at start (not-fragile ?c))
         )
         :effect (and
@@ -245,7 +245,7 @@
             (at start (can-load-heavy ?loader))
             (at start (is-loader-free ?loader)) 
             (at start (crate-group ?c ?g))
-            (at start (cappello ?loader ?g)) 
+            (at start (cap ?loader ?g)) 
             (at start (not-fragile ?c))
                   
         )
@@ -271,7 +271,7 @@
             (at start (light ?c))            
             (at start (is-loader-free ?loader))
             (at start (crate-group ?c ?g))
-            (at start (cappello ?loader ?g)) 
+            (at start (cap ?loader ?g)) 
             (at start (not-fragile ?c))
 
         )
@@ -298,7 +298,7 @@
             (at start (can-load-heavy ?loader))            
             (at start (is-loader-free ?loader))
             (at start (crate-group ?c ?g))
-            (at start (cappello ?loader ?g)) 
+            (at start (cap ?loader ?g)) 
             (at start (fragile ?c))
 
         )
@@ -325,7 +325,7 @@
             (at start (fragile ?c))            
             (at start (is-loader-free ?loader))
             (at start (not-group-crate ?c))
-            (at start (not-cappello ?loader))
+            (at start (not-cap ?loader))
         )
         :effect (and
             
@@ -349,7 +349,7 @@
             (at start (fragile ?c))            
             (at start (is-loader-free ?loader))
             (at start (crate-group ?c ?g))
-            (at start (cappello ?loader ?g)) 
+            (at start (cap ?loader ?g)) 
 
         )
         :effect (and
@@ -375,7 +375,7 @@
             (at start (can-load-heavy ?loader))
             (at start (is-loader-free ?loader))    
             (at start (not-group-crate ?c))    
-            (at start (not-cappello ?loader))
+            (at start (not-cap ?loader))
             (at start (fragile ?c))
         )
         :effect (and
@@ -399,20 +399,20 @@
         )
     )
 
-    (:action metti-cappello-insieme
+    (:action put-cap-together
         :parameters (?l1 - loader ?l2 - loader ?g - group)
-        :precondition (and (not-cappello ?l1 ) (not-cappello ?l2))
-        :effect (and (not (not-cappello ?l1)) (not(not-cappello ?l2))
-                    (cappello ?l1 ?g) (cappello ?l2 ?g)
+        :precondition (and (not-cap ?l1 ) (not-cap ?l2))
+        :effect (and (not (not-cap ?l1)) (not(not-cap ?l2))
+                    (cap ?l1 ?g) (cap ?l2 ?g)
                 )
          
     )
     
-    (:action togli-cappello-insieme
+    (:action remove-cap-together
         :parameters ( ?l1 - loader ?l2 - loader ?g - group) 
-        :precondition (and (cappello ?l1 ?g) (cappello ?l2 ?g) (group-complete ?g))
-        :effect (and (not (cappello ?l1 ?g)) (not (cappello ?l2 ?g))
-                    (not-cappello ?l1) (not-cappello ?l2))
+        :precondition (and (cap ?l1 ?g) (cap ?l2 ?g) (group-complete ?g))
+        :effect (and (not (cap ?l1 ?g)) (not (cap ?l2 ?g))
+                    (not-cap ?l1) (not-cap ?l2))
     )
 
 
