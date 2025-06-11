@@ -7,64 +7,59 @@
     )
 
     (:predicates
-        (at ?m - mover ?c - crate)                ; Il mover è in corrispondenza della crate
-        (not-at ?m - mover ?c - crate)            ; Predicato complementare a (at ?m ?c)
-        (free ?m - mover)                         ; Il mover è libero di agire
-        (loaded ?c - crate)                       ; Crate caricata sulla linea trasportatrice
-        (loading-bay-free)                        ; La zona di carico è libera
-        (mover-at-loading-bay ?m - mover)         ; Il mover si trova alla loading bay
-        (mover-not-at-loading-bay ?m - mover)       ; Predicato complementare a (mover-at-loading-bay ?m)
-        (crate-at-loading-bay ?c - crate)         ; La crate è in corrispondenza della loading bay
-        (light ?c - crate)                        ; Crate leggera
-        (heavy ?c - crate)                        ; Crate pesante
+        (at ?m - mover ?c - crate)     
+        (free ?m - mover)                      
+        (loaded ?c - crate)                      
+        (loading-bay-free ?lb - loading-bay)                      
+        (mover-at-loading-bay ?m - mover)      
+        (crate-at-loading-bay ?c - crate)       
+        (light ?c - crate)                      
+        (heavy ?c - crate) 
+        (together ?m1 - mover ?m2 - mover)
+        (not-together ?m - mover)
+        (mover-with-crate ?m - mover ?c - crate)                 
     )
 
     (:functions
-        (distance ?c - crate)                     ; Distanza tra la crate e la loading bay
-        (weight ?c - crate)                       ; Peso della crate
+        (distance ?c - crate)                     
+        (weight ?c - crate)                     
     )
 
-    ;; Azione: Muove un mover verso una crate
-    (:durative-action move
+
+    (:durative-action move-to-crate
         :parameters (?m - mover ?c - crate)
         :duration (= ?duration (/ (distance ?c) 10))
         :condition (and
             (at start (free ?m))
-            (at start (mover-at-loading-bay ?m))
-            (at start (not-at ?m ?c))              ; Usa il predicato positivo complementare
+            (at start (mover-at-loading-bay ?m)) 
         )
         :effect (and
             (at start (not (free ?m)))
-            (at end (at ?m ?c))                    ; Il mover raggiunge la crate
+            (at end (at ?m ?c))               
             (at end (free ?m))
-            (at end (not (mover-at-loading-bay ?m))) 
-            (at end (not-at ?m ?c))                ; Rimuove il complemento, ora che (at ?m ?c) è vero
-            (at end (mover-not-at-loading-bay ?m))   ; Aggiorna il predicato complementare
+            (at end (not (mover-at-loading-bay ?m)))
         )
     )
 
-    ;; Azione: Muovi una crate leggera con un solo mover
+
     (:durative-action move-light-crate
         :parameters (?m - mover ?c - crate)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
         :condition (and
             (at start (free ?m))
-            (at start (mover-not-at-loading-bay ?m))  ; È richiesto che il mover NON sia alla loading bay
             (at start (light ?c))
-            (at start (at ?m ?c))                     ; Il mover deve trovarsi già in corrispondenza della crate
+            (at start (at ?m ?c))                
             (at start (> (distance ?c) 0))
         )
         :effect (and
             (at start (not (free ?m)))
             (at end (free ?m))
-            (at end (not (at ?m ?c)))                ; Il mover non è più in corrispondenza della crate
-            (at end (not-at ?m ?c))
-            (at end (mover-at-loading-bay ?m))        ; Il mover raggiunge la loading bay
-            (at end (crate-at-loading-bay ?c))        ; La crate ora si trova in loading bay
+            (at end (not (at ?m ?c)))     
+            (at end (mover-at-loading-bay ?m))
+            (at end (mover-with-crate ?m ?c))   
         )
     )
 
-    ;; Azione: Muovi una crate pesante con due mover
     (:durative-action move-heavy-crate
         :parameters (?m1 - mover ?m2 - mover ?c - crate)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 100))
@@ -73,8 +68,6 @@
             (at start (at ?m2 ?c))
             (at start (free ?m1))
             (at start (free ?m2))
-            (at start (mover-not-at-loading-bay ?m1))
-            (at start (mover-not-at-loading-bay ?m2))
             (at start (heavy ?c))
         )
         :effect (and
@@ -82,25 +75,21 @@
             (at start (not (free ?m2)))
             (at end (free ?m1))
             (at end (free ?m2))
-            (at end (mover-at-loading-bay ?m1))
-            (at end (mover-at-loading-bay ?m2))
             (at end (not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
-            (at end (not-at ?m1 ?c))
-            (at end (not-at ?m2 ?c))
-            (at end (crate-at-loading-bay ?c))
+            (at end (mover-at-loading-bay ?m1))
+            (at end (mover-at-loading-bay ?m2))
+            (at end (mover-with-crate ?m1 ?c))
+            (at end (mover-with-crate ?m2 ?c))
         )
     )
 
-    ;; Azione: Muovi una crate leggera con due mover
     (:durative-action move-light-crate-two-robots
         :parameters (?m1 - mover ?m2 - mover ?c - crate)
         :duration (= ?duration (/ (* (distance ?c) (weight ?c)) 150))
         :condition (and
             (at start (at ?m1 ?c))
             (at start (at ?m2 ?c))
-            (at start (mover-not-at-loading-bay ?m1))
-            (at start (mover-not-at-loading-bay ?m2))
             (at start (free ?m1))
             (at start (free ?m2))
             (at start (light ?c))
@@ -112,26 +101,65 @@
             (at end (free ?m2))
             (at end (mover-at-loading-bay ?m1))
             (at end (mover-at-loading-bay ?m2))
+            (at end (mover-with-crate ?m1 ?c))
+            (at end (mover-with-crate ?m2 ?c))
             (at end (not (at ?m1 ?c)))
             (at end (not (at ?m2 ?c)))
-            (at end (not-at ?m1 ?c))
-            (at end (not-at ?m2 ?c))
-            (at end (crate-at-loading-bay ?c))
         )
     )
 
-    ;; Azione: Carica una crate sulla linea trasportatrice
+    (:action drop
+        :parameters (?m - mover ?c - crate ?lb - loading-bay )
+        :precondition (and 
+            (mover-at-loading-bay ?m) 
+            (loading-bay-free ?lb)
+            (not-together ?m)
+            (mover-with-crate ?m ?c)
+        )
+        
+        :effect (and 
+            (crate-at-loading-bay ?c)
+            (free ?m)
+            (not (loading-bay-free ?lb))
+            (not (mover-with-crate ?m ?c))
+        )             
+    )     
+
+
+    (:action drop-together
+        :parameters (?m1 ?m2 - mover ?c - crate ?lb - loading-bay )
+        :precondition (and        
+            (mover-at-loading-bay ?m1) 
+            (mover-at-loading-bay ?m2) 
+            (loading-bay-free ?lb)
+            (together ?m1 ?m2)
+            (mover-with-crate ?m1 ?c)
+            (mover-with-crate ?m2 ?c)
+        )
+        
+        :effect (and 
+            (crate-at-loading-bay ?c)
+            (free ?m1)
+            (free ?m2)
+            (not (loading-bay-free ?lb))
+            (not-together ?m1)
+            (not-together ?m2)
+            (not (together ?m1 ?m2))
+            (not (mover-with-crate ?m1 ?c))
+            (not (mover-with-crate ?m2 ?c))
+        ) 
+    )      
+
     (:durative-action load-crate
-        :parameters (?loader - loader ?c - crate)
+        :parameters (?loader - loader ?c - crate ?lb - loading-bay)
         :duration (= ?duration 4)
         :condition (and
             (at start (crate-at-loading-bay ?c))
-            (at start (loading-bay-free))
         )
         :effect (and
             (at end (loaded ?c))
-            (at end (not (crate-at-loading-bay ?c))) ; La crate non è più in loading bay
-            (at end (loading-bay-free))             ; La zona di carico risulta libera alla fine
+            (at end (not (crate-at-loading-bay ?c)))
+            (at end (loading-bay-free ?lb))       
         )
     )
 )
