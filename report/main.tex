@@ -1,14 +1,23 @@
-\documentclass{article}
+\documentclass[12pt]{article}
+
+\usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx} % Required for inserting images
 \usepackage{amsmath} % For \text in math mode
 \usepackage{fancyhdr}
 \usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{geometry}
+
 
 % Header/Footer
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{AI For Robotics II - Report}
 \fancyhead[R]{\thepage}
+\geometry{margin=1in}
 
 \begin{document}
 
@@ -19,235 +28,479 @@
 \subsection{Introduction}
 This report presents a PDDL 2.1 model for an automated warehouse scenario, involving robots responsible for transporting crates of varying weights and properties to a loading bay. The domain uses durative actions and numeric fluents to model time and energy constraints. Planning is conducted using the OPTIC planner.
 
-\subsection{Domain Description}
-\textbf{Types:}
-\begin{itemize}
-\item \texttt{robot, crate, location, group}
-\end{itemize}
-\textbf{Predicates:}
-\begin{itemize}
-\item \texttt{(at ?r - robot ?l - location)}
-\item \texttt{(crate-at ?c - crate ?l - location)}
-\item \texttt{(carrying ?r - robot ?c - crate)}
-\item \texttt{(free ?r - robot)}
-\item \texttt{(on-bay ?c - crate)}
-\item \texttt{(loaded ?c - crate)}
-\item \texttt{(fragile ?c - crate)}
-\item \texttt{(grouped ?c - crate ?g - group)}
-\item \texttt{(needs-loading ?c - crate)}
-\item \texttt{(not-loading)} % to model negative preconditions
-\item \texttt{(charging ?r - robot)}
-\end{itemize}
-\textbf{Functions:}
-\begin{itemize}
-\item \texttt{(weight ?c - crate)}
-\item \texttt{(distance ?c - crate)}
-\item \texttt{(battery ?r - robot)}
-\end{itemize}
-
-\subsection{Key Actions}
-\textbf{move-to-crate}: move robot to a crate's location
-\begin{itemize}
-\item Duration: based on distance
-\item Preconditions: \texttt{free}, \texttt{not-loading}, \texttt{battery > 0}
-\item Effects: updates location and decreases battery
-\end{itemize}
-\textbf{move-crate}: move crate by one or two robots
-\begin{itemize}
-\item Duration: \texttt{distance * weight / 100} or \texttt{/150} if 2 robots
-\item Preconditions: robot(s) at location, \texttt{free}, \texttt{not-loading}, etc.
-\item Effects: crate appears at bay, battery updated, \texttt{on-bay}
-\end{itemize}
-\textbf{load-crate}: loader loads crate from bay to belt
-\begin{itemize}
-\item Duration: 4 or 6 units if fragile
-\item Effects: \texttt{loaded}, removes \texttt{on-bay}
-\end{itemize}
-\textbf{charge-robot}:
-\begin{itemize}
-\item Preconditions: robot at bay
-\item Duration: fixed time
-\item Effects: battery refilled
-\end{itemize}
-
-\subsection{Modeling Decisions}
 To support planning with OPTIC, we replaced negative preconditions with explicit complementary predicates (e.g., \texttt{not-loading}). We also avoided unsupported features such as equality or derived predicates. Fragility, crate grouping, and multi-robot coordination are handled via preconditions and durative action coordination.
 
-\subsection{Sample Domain Snippet}
-\begin{lstlisting}[language=lisp]
-(:durative-action move-empty
-:parameters (?r - robot ?from ?to - location)
-:duration (= ?duration (/ (distance-between ?from ?to) 10))
-:condition (and (at start (at ?r ?from))
-(at start (free ?r)))
-:effect (and (at start (not (at ?r ?from)))
-(at end (at ?r ?to))))
-\end{lstlisting}
+We did a basic version of the domain without any extensions and one fully supporting all of them.
 
-\subsection{Problem Encodings}
-Problems 0.5 to 4 are encoded using PDDL 2.1 with all relevant crate attributes (distance, weight, fragility, group). All movers begin at the bay.
+menziona temporal planning
+\subsection{Basic Model}
+\subsection{Domain}
+\subsubsection{Types}
+ 
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Type} & \textbf{Purpose} \\
+\hline
+\texttt{mover} & Mobile robots that transport crates \\
+\texttt{loader} & Stationary robot arm that loads crates \\
+\texttt{crate} & Objects to be transported and loaded \\
+\texttt{loading-bay} & Designated area for crate loading operations \\
+\hline
+\end{tabular}
 
+\end{table}
+ 
+\subsubsection{Predicates}
+ 
+\begin{longtable}{|p{6cm}|p{8cm}|}
+\hline
+\textbf{Predicate} & \textbf{Implementation Purpose} \\
+\hline
+\endhead
+ 
+\texttt{(at ?m - mover ?c - crate)}  & 
+Represents the spatial relationship between a mover and a crate. Essential for tracking which mover is positioned at which crate location.  \\
+\hline
+ 
+\texttt{(free ?m - mover)}  & 
+Indicates the availability status of a mover robot. A mover must be free to begin new transportation tasks, ensuring proper sequencing. \\
+\hline
+ 
+\texttt{(loaded ?c - crate)} & 
+Tracks the completion status of crate processing. This predicate serves as the primary goal condition. \\
+\hline
+ 
+\texttt{(loading-bay-free ?lb - loading-bay)}  & 
+Manages the availability of loading bay resources. Ensures exclusive access to loading bay during crate placement and loading operations. \\
+\hline
+ 
+\texttt{(mover-at-loading-bay ?m - mover)}  & 
+Tracks mover location relative to loading bays. Essential for determining when movers can deposit crates. \\
+\hline
+ 
+\texttt{(crate-at-loading-bay ?c - crate)}  & 
+Indicates successful crate delivery to loading area. Serves as a precondition for loading operations. \\
+\hline
+ 
+\texttt{(light ?c - crate)}
+\texttt{(heavy ?c - crate)}& Classifies crate weight category for operational planning. \\
+\hline
+ 
+\texttt{(together ?m1 - mover ?m2 - mover)} & 
+Manages coordination state between multiple movers. Required for operations where two movers must work together. \\
+\hline
+ 
+\texttt{(not-together ?m - mover)}  & 
+Complementary predicate of together. \\
+\hline
+ 
+\texttt{(mover-with-crate ?m - mover ?c - crate)} & 
+Tracks the carrying relationship between movers and crates. \\
+\hline
+ 
+\end{longtable}
+ 
+\subsubsection{Functions}
+ 
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4cm}|p{8cm}|}
+\hline
+\textbf{Function} & \textbf{Implementation Purpose} \\
+\hline
+ 
+\texttt{(distance ?c - crate)} & 
+Distance value between crate location and the loading bay. Essential for calculating transportation durations. \\
+\hline
+ 
+\texttt{(weight ?c - crate)} &  
+Weight directly affects whether single or multiple movers are required and influences the time required for transportation operations. \\
+\hline
+ 
+\end{tabular}
+
+\end{table}
+ 
+\subsubsection{Durative Actions}
+ 
+ 
+\begin{longtable}{|l|>{\centering\arraybackslash}m{4cm}|p{7cm}|}
+\hline
+\textbf{Action} & \textbf{Duration} & \textbf{Description} \\
+\hline
+\endfirsthead
+ 
+\hline
+\textbf{Action} & \textbf{Duration} & \textbf{Description} \\
+\hline
+\endhead
+ 
+\texttt{move-to-crate} & $\dfrac{\text{distance}(c)}{10}$ & 
+Moves a free mover from the loading bay to a specific crate location. The duration formula assumes a constant movement speed of 10 units. \\
+\hline
+\texttt{move-light-crate} & $\dfrac{\text{distance}(c) \times \text{weight}(c)}{100}$ & 
+Transportation of lightweight crate using a single mover. The duration calculation incorporates both distance and weight factors. \\
+\hline
+\texttt{move-heavy-crate} & $\dfrac{\text{distance}(c) \times \text{weight}(c)}{100}$ & 
+Mandatory dual-mover transportation for heavy crates. \\
+\hline
+\texttt{move-light-crate-two-robots} & $\dfrac{\text{distance}(c) \times \text{weight}(c)}{150}$ & 
+Optimized dual-mover transportation for light crates. Provides efficiency gains through parallel operation, reducing transportation time by using additional resources. \\
+\hline
+\texttt{load-crate} & 4 & 
+Final processing stage where crates are officially loaded onto the conveyor belt. \\
+\hline
+ 
+\end{longtable}
+ 
+\subsubsection{Instantaneous Actions}
+ 
+\begin{longtable}{|p{4cm}|p{8cm}|}
+\hline
+\textbf{Action} & \textbf{Implementation Purpose} \\
+\hline
+\endhead
+ 
+\texttt{drop} & 
+Handles the transition of crates from mover to loading bay. \\
+\hline
+ 
+\texttt{drop-together} & 
+Same as previous one but using two movers. \\
+\hline
+ 
+\end{longtable}
+
+\subsection{Solving the problems}
+\subsubsection*{Problem 1}
+
+\subsubsection*{Problem 2}
+
+\subsubsection*{Problem 3}
+
+\subsubsection*{Problem 4}
+
+\newpage
+\subsection{Extensions}
+
+\subsubsection{Predicates}
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{8cm}|p{8cm}|}
+\hline
+\textbf{Predicate} & \textbf{Extension Purpose} \\
+\hline
+ 
+\texttt{(is-charging ?m - mover)} & 
+Indicates that a mover is currently charging. Useful for modeling energy constraints or downtime. \\
+\hline
+ 
+\texttt{(not-charging ?m - mover)} & 
+Complement to \texttt{is-charging}. Helps enforce mutually exclusive states for energy use management. \\
+\hline
+ 
+\texttt{(is-moving ?m - mover)} & 
+Represents the state of active motion. \\
+\hline
+ 
+\texttt{(not-moving ?m - mover)} & 
+Used to ensure a mover is idle while charging. \\
+\hline
+ 
+\texttt{(crate-group ?c - crate ?g - group)} & 
+Indicates crates associated with a group. \\
+\hline
+ 
+\texttt{(not-group-crate ?c - crate)} & 
+Indicates crates not associated with any group. \\
+\hline
+ 
+\texttt{(is-loader-free ?l - loader)} & 
+Checks the availability of loaders before assigning loading tasks. \\
+\hline
+ 
+\texttt{(cap ?l - loader ?g - group)} & 
+Represents a capability relationship where a loader can handle a specific group of crates. \\
+\hline
+ 
+\texttt{(not-cap ?l - loader)} & 
+Complement to cap. Used to load crates not belonging to any group. \\
+\hline
+ 
+\texttt{(fragile ?c - crate)} & 
+Marks crates that require special handling. Enables modeling of constraints such as slower loading time. \\
+\hline
+ 
+\texttt{(not-fragile ?c - crate)} & 
+Complement to fragile. \\
+\hline
+ 
+\end{tabular}
+\caption{Additional Predicates for Problem Extensions}
+\end{table}
+
+\newpage
+\subsubsection{Functions}
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4.5cm}|p{8cm}|}
+\hline
+\textbf{Function} & \textbf{Implementation Purpose} \\
+\hline
+ 
+\texttt{(total-group ?g - group)} & 
+Represents the total number of crates associated with a group. Used for completion checks. \\
+\hline
+ 
+\texttt{(loaded-group ?g - group)} & 
+Tracks how many crates from a group have been successfully loaded. Enables group-level progress tracking. \\
+\hline
+ 
+\texttt{(battery ?m - mover)} & 
+Stores the remaining battery level of a mover. Affects action preconditions and governs when recharging is required. \\
+\hline
+ 
+\end{tabular}
+\caption{Extended Numeric Functions in the Warehouse Domain}
+\end{table}
+ 
+\subsubsection{Additional Durative Actions}
+ 
+\begin{longtable}{|p{6cm}|>{\centering\arraybackslash}m{2cm}|p{7cm}|}
+\hline
+\textbf{Action} & \textbf{Duration} & \textbf{Description} \\
+\hline
+\endfirsthead
+ 
+\hline
+\textbf{Action} & \textbf{Duration} & \textbf{Description} \\
+\hline
+\endhead
+ 
+\texttt{load-group} & 4 & 
+Loads a crate that belongs to a group, also increments the group's loaded count. \\
+\hline
+ 
+\texttt{load-light-crate} & 4 & 
+Loads an individual light crate not belonging to any group. \\
+\hline
+ 
+\texttt{load-light-crate-group} & 4 & 
+Same as \texttt{load-group}, but for lightweight crates. \\
+\hline
+ 
+\texttt{load-fragile-heavy-create} & 6 & 
+Handles the loading of fragile crates by the only loader that can pick heavy crates, requiring additional time for careful operation. \\
+\hline
+ 
+\texttt{load-heavy-fragile-group} & 6 & 
+Same as load-fragile-heavy-create but for crates belonging to a group. \\
+\hline
+ 
+\texttt{load-fragile-crate} & 6 & 
+Loads an individual fragile crate not belonging to any group. \\
+\hline
+ 
+\texttt{load-fragile-group} & 6 & 
+Loads a fragile crate that belongs to a group. \\
+\hline
+ 
+\texttt{charge-battery} & 5 & 
+Recharges the battery of a mover. \\
+\hline
+ 
+\end{longtable}
+
+\subsubsection{Additional Instantaneous Actions}
+ 
+\begin{longtable}{|p{4.5cm}|p{8cm}|}
+\hline
+\textbf{Action} & \textbf{Implementation Purpose} \\
+\hline
+\endhead
+ 
+\texttt{finalize-group} & 
+Marks a group as complete once all of its crates have been successfully loaded.  \\
+\hline
+ 
+\texttt{put-cap-together} & 
+Assigns two loaders as a pair to handle a specific group. \\
+\hline
+ 
+\texttt{remove-cap-together} & 
+Complement to put-cap-together. \\
+\hline
+ 
+\end{longtable}
+
+
+\subsection{Solving the problems}
+\subsubsection*{Problem 1}
+
+\subsubsection*{Problem 2}
+
+\subsubsection*{Problem 3}
+
+\subsubsection*{Problem 4}
+
+\newpage
 \section{Part II: Solving, Heuristics and Patterns}
 
-\subsection{Objective}
-The heuristic function $h(S)$ estimates the cost to reach the goal state from a given state $S$. For Problem 0.5, the goal is to load all crates (\texttt{crate1} and \texttt{crate2}) into their respective groups and ensure that the groups are complete.
+\subsection*{Introduction}
+The heuristic function $h(s)$ estimates the cost to reach the goal state from a given state $s$.
 
-\subsection{Proposed Heuristic}
-The heuristic function $h(S)$ is based on the following components:
+For problem 0.5 there are two crates with different weights and distances from the loading bay, with always the goal to load all crates on the conveyor belt.
+
+We designed a relaxation-based heuristic following the principles of delete relaxation from classical planning theory. By removing key constraints from our warehouse domain, we create a relaxed problem that can be solved optimally in polynomial time, providing an admissible lower bound for the original problem.
+
+We relax the following constraints from the original domain:
 \begin{itemize}
-    \item \textbf{Distance to Loading Bay}: The distance of each crate from the loading bay.
-    \item \textbf{Crate Weight Classification}: Whether the crate is \texttt{light} or \texttt{heavy}, as heavier crates require more effort (e.g., two movers).
-    \item \textbf{Group Completion}: The number of crates already loaded into their respective groups.
-    \item \textbf{Battery Levels}: The battery levels of the movers, as insufficient battery may require recharging.
+    \item Weight-based movement constraints: All crates can be moved by a single robot
+    \item Loading bay serialization: Multiple crates can be loaded simultaneously
+    \item Ignore grouping constraints
 \end{itemize}
 
-\subsection{Heuristic Function}
-The heuristic function $h(S)$ is defined as:
-\[
-h(S) = \sum \left( \frac{\text{distance(crate)}}{\text{mover\_battery}} \right) + W_1 \cdot \text{ungrouped\_crates} + W_2 \cdot \text{incomplete\_groups}
-\]
-Where:
-\begin{itemize}
-    \item $\text{distance(crate)}$: The distance of a crate from the loading bay.
-    \item $\text{mover\_battery}$: The average battery level of the movers.
-    \item $\text{ungrouped\_crates}$: The number of crates that are not yet loaded into any group.
-    \item $\text{incomplete\_groups}$: The number of groups that are not yet complete.
-    \item $W_1$ and $W_2$: Weights to prioritize ungrouped crates and incomplete groups.
-\end{itemize}
-
-\subsection{Pseudocode}
+\subsection*{Pseudocode: relaxed version}
+For this version we relaxed most of the constraints and limits, implementing a cheap computing, but still useful and informative heuristic. 
 The pseudocode for computing the heuristic is as follows:
 \begin{verbatim}
-function h(S):
-    total_distance = 0
-    ungrouped_crates = 0
-    incomplete_groups = 0
+function h_warehouse_relaxed(state s):
+    h = 0
+    
+    for each crate c not yet on conveyor:
+        travel_time = 0
+        travel_time = (c.distance * c.weight) / 150
+        loading_time = 4
+        h += travel_time + loading_time
 
-    for each crate in crates:
-        if crate is not loaded:
-            total_distance += distance(crate)
-            ungrouped_crates += 1
-
-    for each group in groups:
-        if group is not complete:
-            incomplete_groups += 1
-
-    average_battery = sum(battery(mover) for each mover) / number_of_movers
-
-    W1 = 2  # Weight for ungrouped crates
-    W2 = 3  # Weight for incomplete groups
-
-    heuristic = (total_distance / average_battery) + W1 * ungrouped_crates + W2 * incomplete_groups
-    return heuristic
+    return h
 \end{verbatim}
+h(s) = 15.33
+h*(s) = 18.33
+h admissible!!
 
-\subsection{Explanation of Components}
-\begin{itemize}
-    \item \textbf{Distance to Loading Bay}: Crates farther from the loading bay require more effort to move. Dividing by the average battery ensures that states with low battery levels are penalized.
-    \item \textbf{Ungrouped Crates}: Crates not yet loaded into any group are prioritized to reduce the number of actions required to complete the goal.
-    \item \textbf{Incomplete Groups}: Groups that are not yet complete are penalized to encourage actions that contribute to group completion.
-    \item \textbf{Weights ($W_1$ and $W_2$)}: These weights prioritize ungrouped crates and incomplete groups over distance, ensuring that the heuristic focuses on achieving the goal.
-\end{itemize}
+\subsection*{Pseudocode: a more complete problem}
+The pseudocode for computing the heuristic is as follows:
+\begin{verbatim}
+function h_warehouse_relaxed(state s):
+    h = 0
+    
+    for each crate c not yet on conveyor:
+        travel_time = 0
+        
+        if c.weight>50 OR c.is_fragile:
+            travel_time = (c.distance * c.weight) / 150
+        else
+            travel_time = (c.distance * c.weight) / 100
+        
+        if battery < travel_time:
+            charge_time = 5
+        else:
+            charge_time = 0
+        
+        if c.is_fragile:
+            loading_time = 6
+        else:  
+            loading_time = 4
+        
+        h += travel_time + loading_time + charge_time
 
-\subsection{Why This Heuristic is Useful}
-\begin{itemize}
-    \item \textbf{Informative}: The heuristic considers both the physical effort (distance and weight) and the logical effort (group completion) required to reach the goal.
-    \item \textbf{Guides Search Towards the Goal}: States with fewer ungrouped crates and more complete groups will have lower heuristic values, guiding the search towards the goal state.
-    \item \textbf{Admissibility}: The heuristic is \textbf{not admissible} because it does not guarantee that the estimated cost is always less than or equal to the actual cost. For example, dividing by the average battery level may underestimate the cost of recharging.
-\end{itemize}
+    return h
+\end{verbatim}
+h = 16.67 
+In this version we added the fragile and battery extensions, considering that the robot needs to recharge if the battery level is less than the travel time, as it's a specific regarding only the movers.
+The advantage of this heuristic is that the cost is closer to the real one, but we are still sure that we never overestimate it, as for example, we are not considering the travel time to move to the crate.
 
-\subsection{Example}
-\textbf{State $S_1$}:
-\begin{itemize}
-    \item \texttt{crate1} is 10 units away, \texttt{crate2} is 20 units away.
-    \item \texttt{mover1} and \texttt{mover2} have battery levels of 10 and 20, respectively.
-    \item \texttt{crate1} is not loaded, \texttt{crate2} is loaded.
-    \item \texttt{groupA} is incomplete.
-\end{itemize}
+\subsection*{Admissibility Analysis}
 
-\textbf{State $S_2$}:
-\begin{itemize}
-    \item \texttt{crate1} is 5 units away, \texttt{crate2} is loaded.
-    \item \texttt{mover1} and \texttt{mover2} have battery levels of 15 and 20, respectively.
-    \item \texttt{crate1} is not loaded.
-    \item \texttt{groupA} is complete.
-\end{itemize}
-
-\textbf{Heuristic Values}:
-\[
-h(S_1) = \frac{10}{15} + \frac{20}{15} + 2 \cdot 1 + 3 \cdot 1 = 1.33 + 1.33 + 2 + 3 = 7.66
+\textbf{Theorem:} \[
+h_{\text{warehouse\_relaxed}}(s) \leq h^*(s) \quad \text{for all states } s
 \]
-\[
-h(S_2) = \frac{5}{17.5} + 2 \cdot 1 + 3 \cdot 0 = 0.29 + 2 = 2.29
-\]
+where \( h^*(s) \) is the optimal cost to reach the goal from state \( s \).
 
-Since $h(S_2) < h(S_1)$, the heuristic correctly identifies that $S_2$ is closer to the goal.
-
-\subsection{Conclusion}
-This heuristic is:
+\subsubsection*{Proof Sketch}
 \begin{itemize}
-    \item \textbf{Informative}: It captures the key aspects of the problem (distance, battery, group completion).
-    \item \textbf{Not Admissible}: It may underestimate the cost due to simplifications like averaging battery levels.
-    \item \textbf{Efficient}: It is computationally cheap, as it only involves summing distances and counting ungrouped crates and incomplete groups.
+    \item \textbf{Movement underestimation:} Real crates require weight-based movement time:
+    \[
+    \text{time} = \frac{\text{distance} \times \text{weight}}{\text{speed}}
+    \]
+    whereas the heuristic assumes constant-speed movement.
+
+    \item \textbf{Loading underestimation:} Real loading requires serialization and may incur penalties (e.g., fragile crates), costing 6 time units. The heuristic assumes parallel loading at a base rate of 4 time units per crate.
+
+    \item \textbf{Resource underestimation:} Real robots have limited capacity and may need recharging. The heuristic assumes unlimited robots and energy.
+
 \end{itemize}
 
-This heuristic can effectively guide the search towards the goal in Problem 0.5.
+Since each relaxation reduces the cost compared to the real problem, \( h_{\text{relaxed}} \) is a consistent lower bound:
+\[
+h_{\text{warehouse\_relaxed}}(s) \leq h^*(s)
+\]
+
+\subsubsection*{Example Application: Problem 0.5}
+
+\textbf{Initial State:}
+\begin{itemize}
+    \item Crate 1: 70kg, distance 10 from loading bay
+    \item Crate 2: 20kg, distance 20 from loading bay
+    \item Both robots at loading bay
+    \item No crates on conveyor
+\end{itemize}
+
+\textbf{Heuristic Calculation:}
+\begin{align*}
+\text{movement\_cost} &= \max\left(\frac{10}{10}, \frac{20}{10}\right) = \max(1, 2) = 2 \text{ time units} \\
+\text{loading\_cost} &= 2 \times 4 = 8 \text{ time units} \\
+h_{\text{relaxed}} &= \max(2, 8) = 8 \text{ time units}
+\end{align*}
+
+\textbf{Why this is optimistic:}
+\begin{itemize}
+    \item The heavy crate (70kg) requires two robots to move.
+    \item Loading must be done serially; both crates cannot be loaded simultaneously.
+    \item The actual optimal cost will be \( \geq 8 \) time units.
+\end{itemize}
+
+\subsection*{Informativeness Discussion}
+
+Despite being admissible, this heuristic captures important aspects of the problem:
+
+\begin{itemize}
+    \item \textbf{Spatial Information:} Accounts for distances between crates and the loading bay.
+    \item \textbf{Loading Bottleneck:} Recognizes that loading time often dominates movement time.
+    \item \textbf{Scalability:} Has computation time of \( \mathcal{O}(\text{\#Crates}) \), making it efficient for large problems.
+\end{itemize}
+
+\subsubsection*{Comparison Example}
+
+\begin{itemize}
+    \item \textbf{State S1:} Both crates at distance 50 from loading bay
+    \[
+    h(S1) = \max(5, 8) = 8
+    \]
+
+    \item \textbf{State S2:} Both crates at loading bay
+    \[
+    h(S2) = \max(0, 8) = 8
+    \]
+
+    \item \textbf{State S3:} One crate loaded, one at distance 50
+    \[
+    h(S3) = \max(5, 4) = 5
+    \]
+\end{itemize}
+
+The heuristic correctly identifies \( S3 \) as closer to the goal than \( S1 \) and \( S2 \).
 
 \subsection{Pattern Definition for Problem 0.5}
 
 \subsection*{Definition of the Pattern}
-A pattern is a subset of the state variables that is used to estimate the cost of reaching the goal. For Problem 0.5, a simple pattern can be defined as:
-\begin{itemize}
-    \item The positions of the crates (\texttt{crate1} and \texttt{crate2}).
-    \item The loading status of the crates (\texttt{loaded(crate1)} and \texttt{loaded(crate2)}).
-    \item The group completion status (\texttt{group-complete(groupA)} and \texttt{group-complete(groupB)}).
-\end{itemize}
-
-This pattern focuses on the essential variables that directly influence the goal state, without including redundant or repetitive variables.
-
+A
 \subsection*{Bound for Problem 0.5}
-Using this pattern in a symbolic approach for the handcrafted domain, the bound would represent the minimum number of actions required to:
-\begin{enumerate}
-    \item Move the crates to the loading bay.
-    \item Load the crates into their respective groups.
-    \item Complete the groups.
-\end{enumerate}
-
-For Problem 0.5, the bound would be:
-\[
-\text{Bound} = \text{Number of crates} + \text{Number of groups to complete}
-\]
-In this case:
-\[
-\text{Bound} = 2 \text{ (crates)} + 1 \text{ (group completion)} = 3
-\]
 
 \subsection*{Larger Problems}
-For larger problems with more crates and groups, the bound would increase. Specifically:
-\begin{itemize}
-    \item The bound would increase linearly with the number of crates, as each crate must be moved and loaded.
-    \item The bound would also increase with the number of groups, as each group must be completed.
-\end{itemize}
-
-For example, if there are 5 crates and 3 groups, the bound would be:
-\[
-\text{Bound} = 5 \text{ (crates)} + 3 \text{ (group completions)} = 8
-\]
-
-\subsection*{Adapting the Pattern for Larger Problems}
-To handle larger problems, the pattern can be adjusted to include:
-\begin{itemize}
-    \item The positions of all crates.
-    \item The loading status of all crates.
-    \item The completion status of all groups.
-\end{itemize}
-
-For example, if there are 5 crates (\texttt{crate1}, \texttt{crate2}, ..., \texttt{crate5}) and 3 groups (\texttt{groupA}, \texttt{groupB}, \texttt{groupC}), the pattern would include:
-\begin{itemize}
-    \item \texttt{at(crate1)}, \texttt{at(crate2)}, ..., \texttt{at(crate5)}.
-    \item \texttt{loaded(crate1)}, \texttt{loaded(crate2)}, ..., \texttt{loaded(crate5)}.
-    \item \texttt{group-complete(groupA)}, \texttt{group-complete(groupB)}, \texttt{group-complete(groupC)}.
-\end{itemize}
 
 \subsection*{Discussion on the Bound}
 The bound would increase with the size of the problem, as more actions are required to move and load crates and complete groups. However, the pattern remains effective as it focuses on the key variables that influence the goal state. By including only the essential variables, the pattern ensures that the heuristic remains computationally efficient while providing informative guidance for the search.
