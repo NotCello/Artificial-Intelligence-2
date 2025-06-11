@@ -17,7 +17,6 @@
 \fancyhf{}
 \fancyhead[L]{AI For Robotics II - Report}
 \fancyhead[R]{\thepage}
-\geometry{margin=1in}
 
 \begin{document}
 
@@ -33,7 +32,7 @@ To support planning with OPTIC, we replaced negative preconditions with explicit
 We did a basic version of the domain without any extensions and one fully supporting all of them.
 
 menziona temporal planning
-\subsection{Basic Model}
+\subsection*{Basic Model}
 \subsection{Domain}
 \subsubsection{Types}
  
@@ -126,7 +125,7 @@ Weight directly affects whether single or multiple movers are required and influ
 \subsubsection{Durative Actions}
  
  
-\begin{longtable}{|l|>{\centering\arraybackslash}m{4cm}|p{7cm}|}
+\begin{longtable}{|l|>{\centering\arraybackslash}m{4cm}|p{6cm}|}
 \hline
 \textbf{Action} & \textbf{Duration} & \textbf{Description} \\
 \hline
@@ -183,8 +182,8 @@ Same as previous one but using two movers. \\
 \subsubsection*{Problem 4}
 
 \newpage
-\subsection{Extensions}
-
+\subsection*{Extensions}
+\subsection{Domain}
 \subsubsection{Predicates}
 \begin{table}[h]
 \centering
@@ -330,7 +329,7 @@ Assigns two loaders as a pair to handle a specific group. \\
 \hline
  
 \texttt{remove-cap-together} & 
-Complement to put-cap-together. \\
+Complement to put-cap-together. Action executed when the loading of a group is finished.\\
 \hline
  
 \end{longtable}
@@ -345,102 +344,72 @@ Complement to put-cap-together. \\
 
 \subsubsection*{Problem 4}
 
-\newpage
-\section{Part II: Solving, Heuristics and Patterns}
 
-\subsection*{Introduction}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Part II-A: Heuristics}
+
+\subsection{Introduction}
 The heuristic function $h(s)$ estimates the cost to reach the goal state from a given state $s$.
+
+We designed a relaxation-based heuristic following the principles of delete relaxation from classical planning theory.
 
 For problem 0.5 there are two crates with different weights and distances from the loading bay, with always the goal to load all crates on the conveyor belt.
 
-We designed a relaxation-based heuristic following the principles of delete relaxation from classical planning theory. By removing key constraints from our warehouse domain, we create a relaxed problem that can be solved optimally in polynomial time, providing an admissible lower bound for the original problem.
+Two versions were implemented: one taking into account also some of the extensions, while the other one is a more relaxed model, making the heuristic simpler and easier to compute but yet informative.
 
-We relax the following constraints from the original domain:
-\begin{itemize}
-    \item Weight-based movement constraints: All crates can be moved by a single robot
-    \item Loading bay serialization: Multiple crates can be loaded simultaneously
-    \item Ignore grouping constraints
-\end{itemize}
-
-\subsection*{Pseudocode: relaxed version}
-For this version we relaxed most of the constraints and limits, implementing a cheap computing, but still useful and informative heuristic. 
-The pseudocode for computing the heuristic is as follows:
+\subsection{First version}
+\subsubsection{Pseudocode}
 \begin{verbatim}
-function h_warehouse_relaxed(state s):
+function h(state s):
     h = 0
     
     for each crate c not yet on conveyor:
-        travel_time = 0
+        if c.weight>50 OR c.is_fragile:
+            travel_time = (c.distance * c.weight) / 150
+        else
+            travel_time = (c.distance * c.weight) / 100
+        if battery < travel_time:
+            charge_time = 5
+        else:
+            charge_time = 0
+        if c.is_fragile:
+            loading_time = 6
+        else:  
+            loading_time = 4 
+            
+        h += travel_time + loading_time + charge_time
+        
+    return h
+\end{verbatim}
+
+\subsubsection{Description}
+This heuristics also takes into consideration the fragile and battery extensions.
+The advantage of this heuristic is that the cost is closer to the real one, but we are still sure that it never overestimates it, since, for example, we are not considering the travel time to move to the crate.
+
+\subsubsection{Problem 0.5}
+h = 16.67 
+
+\subsection{Relaxed version}
+\subsubsection{Pseudocode}
+\begin{verbatim}
+function h_relaxed(state s):
+    h = 0
+    
+    for each crate c not yet on conveyor:
         travel_time = (c.distance * c.weight) / 150
         loading_time = 4
         h += travel_time + loading_time
 
     return h
 \end{verbatim}
-h(s) = 15.33
-h*(s) = 18.33
-h admissible!!
 
-\subsection*{Pseudocode: a more complete problem}
-The pseudocode for computing the heuristic is as follows:
-\begin{verbatim}
-function h_warehouse_relaxed(state s):
-    h = 0
-    
-    for each crate c not yet on conveyor:
-        travel_time = 0
-        
-        if c.weight>50 OR c.is_fragile:
-            travel_time = (c.distance * c.weight) / 150
-        else
-            travel_time = (c.distance * c.weight) / 100
-        
-        if battery < travel_time:
-            charge_time = 5
-        else:
-            charge_time = 0
-        
-        if c.is_fragile:
-            loading_time = 6
-        else:  
-            loading_time = 4
-        
-        h += travel_time + loading_time + charge_time
+\subsubsection{Description}
+For this version we relaxed most of the constraints and limits, implementing a cheap computing, but still useful and informative heuristic.
 
-    return h
-\end{verbatim}
-h = 16.67 
-In this version we added the fragile and battery extensions, considering that the robot needs to recharge if the battery level is less than the travel time, as it's a specific regarding only the movers.
-The advantage of this heuristic is that the cost is closer to the real one, but we are still sure that we never overestimate it, as for example, we are not considering the travel time to move to the crate.
-
-\subsection*{Admissibility Analysis}
-
-\textbf{Theorem:} \[
-h_{\text{warehouse\_relaxed}}(s) \leq h^*(s) \quad \text{for all states } s
-\]
-where \( h^*(s) \) is the optimal cost to reach the goal from state \( s \).
-
-\subsubsection*{Proof Sketch}
-\begin{itemize}
-    \item \textbf{Movement underestimation:} Real crates require weight-based movement time:
-    \[
-    \text{time} = \frac{\text{distance} \times \text{weight}}{\text{speed}}
-    \]
-    whereas the heuristic assumes constant-speed movement.
-
-    \item \textbf{Loading underestimation:} Real loading requires serialization and may incur penalties (e.g., fragile crates), costing 6 time units. The heuristic assumes parallel loading at a base rate of 4 time units per crate.
-
-    \item \textbf{Resource underestimation:} Real robots have limited capacity and may need recharging. The heuristic assumes unlimited robots and energy.
-
-\end{itemize}
-
-Since each relaxation reduces the cost compared to the real problem, \( h_{\text{relaxed}} \) is a consistent lower bound:
-\[
-h_{\text{warehouse\_relaxed}}(s) \leq h^*(s)
-\]
-
-\subsubsection*{Example Application: Problem 0.5}
-
+\subsubsection{Problem 0.5}
 \textbf{Initial State:}
 \begin{itemize}
     \item Crate 1: 70kg, distance 10 from loading bay
@@ -449,62 +418,51 @@ h_{\text{warehouse\_relaxed}}(s) \leq h^*(s)
     \item No crates on conveyor
 \end{itemize}
 
-\textbf{Heuristic Calculation:}
-\begin{align*}
-\text{movement\_cost} &= \max\left(\frac{10}{10}, \frac{20}{10}\right) = \max(1, 2) = 2 \text{ time units} \\
-\text{loading\_cost} &= 2 \times 4 = 8 \text{ time units} \\
-h_{\text{relaxed}} &= \max(2, 8) = 8 \text{ time units}
-\end{align*}
+h(s) = 15.33\\
+h*(s) = 18.33\\
+h admissible!!
 
-\textbf{Why this is optimistic:}
-\begin{itemize}
-    \item The heavy crate (70kg) requires two robots to move.
-    \item Loading must be done serially; both crates cannot be loaded simultaneously.
-    \item The actual optimal cost will be \( \geq 8 \) time units.
-\end{itemize}
 
-\subsection*{Informativeness Discussion}
-
-Despite being admissible, this heuristic captures important aspects of the problem:
-
-\begin{itemize}
-    \item \textbf{Spatial Information:} Accounts for distances between crates and the loading bay.
-    \item \textbf{Loading Bottleneck:} Recognizes that loading time often dominates movement time.
-    \item \textbf{Scalability:} Has computation time of \( \mathcal{O}(\text{\#Crates}) \), making it efficient for large problems.
-\end{itemize}
-
-\subsubsection*{Comparison Example}
-
-\begin{itemize}
-    \item \textbf{State S1:} Both crates at distance 50 from loading bay
-    \[
-    h(S1) = \max(5, 8) = 8
-    \]
-
-    \item \textbf{State S2:} Both crates at loading bay
-    \[
-    h(S2) = \max(0, 8) = 8
-    \]
-
-    \item \textbf{State S3:} One crate loaded, one at distance 50
-    \[
-    h(S3) = \max(5, 4) = 5
-    \]
-\end{itemize}
-
-The heuristic correctly identifies \( S3 \) as closer to the goal than \( S1 \) and \( S2 \).
-
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Part II-B: Pattern}
 \subsection{Pattern Definition for Problem 0.5}
+Considering the basic domain and problem, we found a possible pattern:
+\begin{itemize}
+    \item move-to-crate()
+    \item move-light-crate-two-robots()
+    \item move-heavy-crate()
+    \item drop
+    \item load-crate
+\end{itemize}
 
-\subsection*{Definition of the Pattern}
-A
-\subsection*{Bound for Problem 0.5}
+\subsection{Pattern plan}
+A valid pattern to solve the given problem is the following:
+\\
 
-\subsection*{Larger Problems}
+\[
+\begin{array}{l}
+\text{\textbf{1\textsuperscript{st} pattern repetition}} \rightarrow 
+\underbrace{\textnormal{move-to-crate() ;}}_{1} \quad
+\underbrace{\makebox[4.8cm][c]{\textnormal{move-light-crate-two-robots() ;}}}_{1} \quad\\
+\underbrace{\textnormal{move-heavy() ;}}_{1} \quad
+\underbrace{\textnormal{drop ;}}_{0} \quad
+\underbrace{\textnormal{load-crate()}}_{1}
+\\[2ex]
+\text{\textbf{2\textsuperscript{nd} pattern repetition}} \rightarrow 
+\underbrace{\textnormal{move-to-crate() ;}}_{1} \quad
+\underbrace{\makebox[4.8cm][c]{\textnormal{move-light-crate-two-robots() ;}}}_{0} \quad
+\underbrace{\textnormal{move-heavy() ;}}_{1} \quad \\
+\underbrace{\textnormal{drop ;}}_{0} \quad
+\underbrace{\textnormal{load-crate()}}_{1}
+\end{array}
+\]
 
-\subsection*{Discussion on the Bound}
-The bound would increase with the size of the problem, as more actions are required to move and load crates and complete groups. However, the pattern remains effective as it focuses on the key variables that influence the goal state. By including only the essential variables, the pattern ensures that the heuristic remains computationally efficient while providing informative guidance for the search.
+\subsection{Larger Problems}
 
-\subsection*{Conclusion}
-The pattern for Problem 0.5 is simple and effective, covering the essential variables needed to estimate the cost of reaching the goal. For larger problems, the pattern can be expanded to include additional crates and groups, ensuring that it remains informative and efficient. The bound increases with the size of the problem, but the pattern remains scalable and adaptable to different problem sizes.
+\subsection{Discussion on the Bound}
+
+
+\subsection{Conclusion}
+
 \end{document}
