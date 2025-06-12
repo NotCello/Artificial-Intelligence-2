@@ -10,6 +10,7 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{geometry}
+\usepackage{float}
 
 
 % Header/Footer
@@ -138,13 +139,13 @@ Weight directly affects whether single or multiple movers are required and influ
 Moves a free mover from the loading bay to a specific crate location. The duration formula assumes a constant movement speed of 10 units. \\
 \hline
 \texttt{move-light-crate} & $\dfrac{\text{distance}(c) \times \text{weight}(c)}{100}$ & 
-Transportation of lightweight crate using a single mover. The duration calculation incorporates both distance and weight factors. \\
+Pick and transportation of lightweight crate using a single mover. The duration calculation incorporates both distance and weight factors. \\
 \hline
 \texttt{move-heavy-crate} & $\dfrac{\text{distance}(c) \times \text{weight}(c)}{100}$ & 
-Mandatory dual-mover transportation for heavy crates. \\
+Mandatory dual-mover pick and transportation for heavy crates. \\
 \hline
 \texttt{move-light-crate-two-robots} & $\dfrac{\text{distance}(c) \times \text{weight}(c)}{150}$ & 
-Optimized dual-mover transportation for light crates. Provides efficiency gains through parallel operation, reducing transportation time by using additional resources. \\
+Optimized dual-mover pick and transportation for light crates. Provides efficiency gains through parallel operation, reducing transportation time by using additional resources. \\
 \hline
 \texttt{load-crate} & 4 & 
 Final processing stage where crates are officially loaded onto the conveyor belt. \\
@@ -172,12 +173,145 @@ Same as previous one but using two movers. \\
 
 \subsection{Solving the problems}
 \subsubsection*{Problem 1}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/problem1.png}
+    \caption{Problem 1 plan}
+    \label{fig:Problem 1 plan}
+\end{figure}
+
+Plan found:\\
+0.00000: (move-to-crate mover2 crate3) [2.00000]\\
+0.00000: (move-to-crate mover1 crate2) [2.00000]\\
+2.00100: (move-light-crate mover2 crate3) [4.00000]\\
+2.00100: (move-light-crate mover1 crate2) [4.00000]\\
+6.00200: (drop mover2 crate3 loading-bay) [0.00100]\\
+6.00200: (move-to-crate mover1 crate1) [1.00000]\\
+6.00300: (load-crate loader crate3 loading-bay) [4.00000]\\
+6.00300: (move-to-crate mover2 crate1) [1.00000]\\
+7.00400: (move-heavy-crate mover2 mover1 crate1) [7.00000]\\
+14.00500: (drop mover1 crate2 loading-bay) [0.00100]\\
+14.00600: (load-crate loader crate2 loading-bay) [4.00000]\\
+18.00700: (drop mover1 crate1 loading-bay) [0.00100]\\
+18.00800: (load-crate loader crate1 loading-bay) [4.00000]\\
+Metric: 22.008\\
+Makespan: 22.008\\
+States evaluated: 26\\
+Planner found 1 plan(s) in 33.516secs.\\
+
 
 \subsubsection*{Problem 2}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/problem2.png}
+    \caption{Problem 2 plan}
+    \label{fig:Problem 2 plan}
+\end{figure}
+
+; plan found with metric 37.014\\
+; states evaluated so far: 8303\\
+; states pruned based on pre-heuristic cost lower bound: 5986\\
+; time 6.49\\
+0.000: (move-to-crate mover1 crate2)  [2.000]\\
+0.000: (move-to-crate mover2 crate4)  [1.000]\\
+1.001: (move-light-crate mover2 crate4)  [3.000]\\
+4.002: (drop mover2 crate4 loading-bay)  [0.001]\\
+4.003: (load-crate loader crate4 loading-bay)  [4.000]\\
+4.003: (move-to-crate mover2 crate2)  [2.000]\\
+6.004: (move-heavy-crate mover2 mover1 crate2)  [16.000]\\
+22.005: (drop mover1 crate2 loading-bay)  [0.001]\\
+22.006: (load-crate loader crate2 loading-bay)  [4.000]\\
+22.006: (move-to-crate mover1 crate1)  [1.000]\\
+25.009: (move-to-crate mover2 crate1)  [1.000]\\
+25.013: (load-crate loader crate2 loading-bay)  [4.000]\\
+26.007: (drop mover2 crate2 loading-bay)  [0.001]\\
+26.008: (move-to-crate mover2 crate3)  [2.000]\\
+26.010: (move-heavy-crate mover2 mover1 crate1)  [7.000]\\
+28.009: (move-light-crate mover2 crate3)  [4.000]\\
+29.012: (load-crate loader crate2 loading-bay)  [4.000]\\
+33.011: (drop mover2 crate3 loading-bay)  [0.001]\\
+33.013: (drop mover1 crate1 loading-bay)  [0.001]\\
+33.014: (load-crate loader crate3 loading-bay)  [4.000]\\
+33.014: (load-crate loader crate1 loading-bay)  [4.000]\\
 
 \subsubsection*{Problem 3}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/problem3.png}
+    \caption{Problem 3 plan}
+    \label{fig:enter-label}
+\end{figure}
+
+; plan found with metric 51.015\\
+; states evaluated so far: 9422\\
+; states pruned based on pre-heuristic cost lower bound: 0\\
+; time 6.66\\
+0.000: (move-to-crate mover1 crate1)  [2.000]\\
+0.000: (move-to-crate mover2 crate4)  [1.000]\\
+1.001: (move-light-crate mover2 crate4)  [3.000]\\
+4.002: (drop mover2 crate4 loading-bay)  [0.001]\\
+4.003: (load-crate loader crate4 loading-bay)  [4.000]\\
+4.003: (move-to-crate mover2 crate1)  [2.000]\\
+6.004: (move-heavy-crate mover2 mover1 crate1)  [14.000]\\
+20.005: (drop mover1 crate1 loading-bay)  [0.001]\\
+20.006: (load-crate loader crate1 loading-bay)  [4.000]\\
+20.006: (move-to-crate mover1 crate4)  [1.000]\\
+20.008: (load-crate loader crate1 loading-bay)  [4.000]\\
+21.007: (move-light-crate mover1 crate4)  [3.000]\\
+22.011: (move-to-crate mover2 crate3)  [3.000]\\
+24.007: (drop mover2 crate1 loading-bay)  [0.001]\\
+24.008: (move-to-crate mover1 crate3)  [3.000]\\
+25.009: (drop mover1 crate4 loading-bay)  [0.001]\\
+25.010: (move-to-crate mover1 crate2)  [2.000]\\
+25.010: (move-to-crate mover2 crate2)  [2.000]\\
+27.009: (move-heavy-crate mover2 mover1 crate3)  [18.000]\\
+27.011: (move-heavy-crate mover2 mover1 crate2)  [16.000]\\
+39.011: (load-crate loader crate4 loading-bay)  [4.000]\\
+43.012: (drop mover1 crate2 loading-bay)  [0.001]\\
+43.013: (load-crate loader crate2 loading-bay)  [4.000]\\
+47.014: (drop mover1 crate3 loading-bay)  [0.001]\\
+47.015: (load-crate loader crate3 loading-bay)  [4.000]\\
 
 \subsubsection*{Problem 4}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/problem4.png}
+    \caption{Problem 4 plan}
+    \label{fig:enter-label}
+\end{figure}
+
+Plan found:\\
+0.00000: (move-to-crate mover2 crate6) [1.00000]\\
+0.00000: (move-to-crate mover1 crate5) [3.00000]\\
+1.00100: (move-light-crate mover2 crate6) [1.00000]\\
+2.00200: (drop mover2 crate6 loading-bay) [0.00100]\\
+2.00300: (move-to-crate mover2 crate5) [3.00000]\\
+2.00300: (load-crate loader crate6 loading-bay) [4.00000]\\
+5.00400: (move-light-crate-two-robots mover2 mover1 crate5) [6.00000]\\
+11.00500: (drop mover1 crate5 loading-bay) [0.00100]\\
+11.00500: (move-to-crate mover2 crate4) [2.00000]\\
+11.00600: (load-crate loader crate5 loading-bay) [4.00000]\\
+11.00600: (move-to-crate mover1 crate4) [2.00000]\\
+13.00700: (move-light-crate-two-robots mover2 mover1 crate4) [2.66600]\\
+15.67400: (drop mover1 crate4 loading-bay) [0.00100]\\
+15.67400: (move-to-crate mover2 crate2) [2.00000]\\
+15.67500: (load-crate loader crate4 loading-bay) [4.00000]\\
+15.67500: (move-to-crate mover1 crate1) [2.00000]\\
+17.67500: (move-light-crate mover2 crate2) [4.00000]\\
+17.67600: (move-light-crate mover1 crate1) [6.00000]\\
+21.67600: (drop mover2 crate2 loading-bay) [0.00100]\\
+21.67700: (load-crate loader crate2 loading-bay) [4.00000]\\
+21.67700: (move-to-crate mover2 crate3) [1.00000]\\
+22.67800: (move-light-crate mover2 crate3) [3.00000]\\
+25.67900: (drop mover2 crate3 loading-bay) [0.00100]\\
+25.68000: (load-crate loader crate3 loading-bay) [4.00000]\\
+29.68100: (drop mover1 crate1 loading-bay) [0.00100]\\
+29.68200: (load-crate loader crate1 loading-bay) [4.00000]\\
+Metric: 33.682\\
+Makespan: 33.682\\
+States evaluated: 78\\
+Planner found 1 plan(s) in 32.912secs.\\
+
 
 \newpage
 \subsection*{Extensions}
@@ -335,14 +469,176 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 
 \subsection{Solving the problems}
 \subsubsection*{Problem 1}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/ext1.png}
+    \caption{Problem 1 plan}
+    \label{fig:enter-label}
+\end{figure}
+
+; plan found with metric 21.341\\
+; states evaluated so far: 41\\
+; states pruned based on pre-heuristic cost lower bound: 0\\
+; time 0.14\\
+0.000: (move-to-crate mover2 crate3)  [2.000]\\
+0.000: (move-to-crate mover1 crate3)  [2.000]\\
+0.000: (put-cap-together loader2 loader1 groupa)  [0.001]\\
+2.001: (move-light-crate-two-robots mover2 mover1 crate3)  [2.666]\\
+4.668: (drop-together mover2 mover1 crate3 loading-bay)  [0.001]\\
+4.669: (move-to-crate mover2 crate2)  [2.000]\\
+4.669: (move-to-crate mover1 crate2)  [2.000]\\
+4.669: (load-group loader1 crate3 groupa loading-bay)  [4.000]\\
+6.670: (move-light-crate-two-robots mover2 mover1 crate2)  [2.666]\\
+9.337: (drop-together mover2 mover1 crate2 loading-bay)  [0.001]\\
+9.338: (load-heavy-fragile-group crate2 loader1 groupa loading-bay)  [6.000]\\
+9.338: (move-to-crate mover2 crate1)  [1.000]\\
+9.338: (move-to-crate mover1 crate1)  [1.000]\\
+10.339: (move-heavy-crate mover2 mover1 crate1)  [7.000]\\
+15.339: (finalize-group groupa)  [0.001]\\
+15.340: (remove-cap-together loader2 loader1 groupa)  [0.001]\\
+17.340: (drop-together mover2 mover1 crate1 loading-bay)  [0.001]\\
+17.341: (load loader1 crate1 loading-bay)  [4.000]\\
 
 \subsubsection*{Problem 2}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/ext2.png}
+    \caption{Problem 2 plan}
+    \label{fig:enter-label}
+\end{figure}
+
+; plan found with metric 47.012\\
+; states evaluated so far: 39744\\
+; states pruned based on pre-heuristic cost lower bound: 2322\\
+; time 27.79\\
+0.000: (move-to-crate mover1 crate1)  [1.000]\\
+0.000: (move-to-crate mover2 crate4)  [1.000]\\
+0.000: (put-cap-together loader2 loader1 groupb)  [0.001]\\
+1.001: (move-light-crate mover2 crate4)  [3.000]\\
+4.002: (drop mover2 crate4 loading-bay)  [0.001]\\
+4.003: (move-to-crate mover2 crate3)  [2.000]\\
+4.003: (load-group loader1 crate4 groupb loading-bay)  [4.000]\\
+6.004: (move-light-crate mover2 crate3)  [4.000]\\
+10.005: (drop mover2 crate3 loading-bay)  [0.001]\\
+10.006: (load-group loader1 crate3 groupb loading-bay)  [4.000]\\
+10.006: (move-to-crate mover2 crate1)  [1.000]\\
+11.007: (move-heavy-crate mover2 mover1 crate1)  [7.000]\\
+14.007: (finalize-group groupb)  [0.001]\\
+14.008: (remove-cap-together loader2 loader1 groupb)  [0.001]\\
+14.009: (put-cap-together loader2 loader1 groupa)  [0.001]\\
+18.007: (charge-battery mover2 loading-bay)  [5.000]\\
+18.007: (charge-battery mover1 loading-bay)  [5.000]\\
+18.008: (drop-together mover2 mover1 crate1 loading-bay)  [0.001]\\
+18.009: (load-group loader1 crate1 groupa loading-bay)  [4.000]\\
+23.008: (move-to-crate mover2 crate2)  [2.000]\\
+23.008: (move-to-crate mover1 crate2)  [2.000]\\
+25.009: (move-heavy-crate mover2 mover1 crate2)  [16.000]\\
+41.010: (drop-together mover2 mover1 crate2 loading-bay)  [0.001]\\
+41.011: (load-heavy-fragile-group crate2 loader1 groupa loading-bay)  [6.000]\\
+47.012: (finalize-group groupa)  [0.001]\\
+
 
 \subsubsection*{Problem 3}
+With a battery level of 20, no valid plan is found. This is due to Crate 3, which has the following characteristics:
+\begin{itemize}
+    \item Weight: 60\,kg
+    \item Distance from loading bay: 30 units
+\end{itemize}
+
+The calculated energy required to complete the delivery of Crate 3 is:
+\[
+\text{Energy} = \frac{60 \times 30}{100} + \frac{30}{10} = 21
+\]
+
+Since the available battery (20) is insufficient to perform the action (requires at least 21), no plan can be generated.
+
+\textbf{However, with a battery level of 21, a valid plan is found.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/ext3.png}
+    \caption{Problem 3 plan}
+    \label{fig:enter-label}
+\end{figure}
+
+; plan found with metric 73.011\\
+; states evaluated so far: 4919\\
+; states pruned based on pre-heuristic cost lower bound: 4928\\
+; time 4.34\\
+0.000: (move-to-crate mover1 crate1)  [2.000]\\
+0.000: (finalize-group groupb)  [0.001]\\
+0.000: (move-to-crate mover2 crate4)  [1.000]\\
+1.001: (move-light-crate mover2 crate4)  [3.000]\\
+4.002: (drop mover2 crate4 loading-bay)  [0.001]\\
+4.003: (load loader1 crate4 loading-bay)  [4.000]\\
+4.003: (move-to-crate mover2 crate1)  [2.000]\\
+4.004: (put-cap-together loader2 loader1 groupa)  [0.001]\\
+6.004: (move-heavy-crate mover2 mover1 crate1)  [14.000]\\
+20.004: (charge-battery mover2 loading-bay)  [5.000]\\
+20.004: (charge-battery mover1 loading-bay)  [5.000]\\
+20.005: (drop-together mover2 mover1 crate1 loading-bay)  [0.001]\\
+20.006: (load-group loader1 crate1 groupa loading-bay)  [4.000]\\
+25.005: (move-to-crate mover2 crate2)  [2.000]\\
+25.005: (move-to-crate mover1 crate2)  [2.000]\\
+27.006: (move-heavy-crate mover2 mover1 crate2)  [16.000]\\
+43.006: (charge-battery mover2 loading-bay)  [5.000]\\
+43.006: (charge-battery mover1 loading-bay)  [5.000]\\
+43.007: (drop-together mover2 mover1 crate2 loading-bay)  [0.001]\\
+43.008: (load-heavy-fragile-group crate2 loader1 groupa loading-bay)  [6.000]\\
+48.007: (move-to-crate mover2 crate3)  [3.000]\\
+48.007: (move-to-crate mover1 crate3)  [3.000]\\
+51.008: (move-heavy-crate mover2 mover1 crate3)  [18.000]\\
+69.009: (drop-together mover2 mover1 crate3 loading-bay)  [0.001]\\
+69.010: (load-group loader1 crate3 groupa loading-bay)  [4.000]\\
+73.011: (finalize-group groupa)  [0.001]\\
 
 \subsubsection*{Problem 4}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/ext4.png}
+    \caption{Problem 4 plan}
+    \label{fig:enter-label}
+\end{figure}
 
-
+; plan found with metric 47.349\\
+; states evaluated so far: 560\\
+; states pruned based on pre-heuristic cost lower bound: 0\\
+; time 0.47\\
+0.000: (move-to-crate mover1 crate2)  [2.000]\\
+0.000: (move-to-crate mover2 crate6)  [1.000]\\
+1.001: (move-light-crate mover2 crate6)  [1.000]\\
+2.002: (drop mover2 crate6 loading-bay)  [0.001]\\
+2.003: (load loader1 crate6 loading-bay)  [4.000]\\
+2.003: (move-to-crate mover2 crate1)  [2.000]\\
+2.004: (put-cap-together loader2 loader1 groupa)  [0.001]\\
+4.004: (move-light-crate mover2 crate1)  [6.000]\\
+10.005: (drop mover2 crate1 loading-bay)  [0.001]\\
+10.006: (move-to-crate mover2 crate2)  [2.000]\\
+10.006: (load-group loader1 crate1 groupa loading-bay)  [4.000]\\
+12.007: (move-light-crate-two-robots mover2 mover1 crate2)  [2.666]\\
+14.673: (charge-battery mover2 loading-bay)  [5.000]\\
+14.674: (drop-together mover2 mover1 crate2 loading-bay)  [0.001]\\
+14.675: (load-heavy-fragile-group crate2 loader1 groupa loading-bay)  [6.000]\\
+14.675: (move-to-crate mover1 crate5)  [3.000]\\
+19.674: (move-to-crate mover2 crate5)  [3.000]\\
+20.676: (finalize-group groupa)  [0.001]\\
+20.677: (remove-cap-together loader2 loader1 groupa)  [0.001]\\
+20.678: (put-cap-together loader2 loader1 groupb)  [0.001]\\
+22.675: (move-light-crate-two-robots mover2 mover1 crate5)  [6.000]\\
+28.676: (drop-together mover2 mover1 crate5 loading-bay)  [0.001]\\
+28.677: (load-heavy-fragile-group crate5 loader1 groupb loading-bay)  [6.000]\\
+28.677: (move-to-crate mover2 crate4)  [2.000]\\
+28.677: (move-to-crate mover1 crate4)  [2.000]\\
+30.678: (move-light-crate-two-robots mover2 mover1 crate4)  [2.666]\\
+33.344: (charge-battery mover1 loading-bay)  [5.000]\\
+33.345: (drop-together mover2 mover1 crate4 loading-bay)  [0.001]\\
+33.346: (load-fragile-group crate4 loader2 groupb loading-bay)  [6.000]\\
+33.346: (move-to-crate mover2 crate3)  [1.000]\\
+38.345: (move-to-crate mover1 crate3)  [1.000]\\
+39.346: (move-light-crate-two-robots mover2 mover1 crate3)  [2.000]\\
+41.347: (drop-together mover2 mover1 crate3 loading-bay)  [0.001]\\
+41.348: (load-heavy-fragile-group crate3 loader1 groupb loading-bay)  [6.000]\\
+47.349: (finalize-group groupb)  [0.001]\\
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -356,19 +652,17 @@ We designed a relaxation-based heuristic following the principles of delete rela
 
 For problem 0.5 there are two crates with different weights and distances from the loading bay, with always the goal to load all crates on the conveyor belt.
 
-Two heuristic versions were implemented: one considers some of the problem extensions (e.g., fragility and battery constraints), while the other uses a more relaxed model, simplifying the computation but still providing informative guidance.
+The implemented heuristic considers some of the problem extensions (e.g., fragility and battery constraints), simplifying the computation but still providing informative guidance.
+Notice that we do not account for the time needed to move to the crate's location, which ensures that the heuristic never overestimates the true cost.
 
-\subsection{First version}
-\subsubsection{Pseudocode}
+\subsection{Pseudocode}
 \begin{verbatim}
 function h(state s):
     h = 0
     
     for each crate c not yet on conveyor:
-        if c.weight>50 OR c.is_fragile:
-            travel_time = (c.distance * c.weight) / 150
-        else
-            travel_time = (c.distance * c.weight) / 100
+        
+        travel_time = (c.distance * c.weight) / 100
         if battery < travel_time:
             charge_time = 5
         else:
@@ -383,44 +677,63 @@ function h(state s):
     return h
 \end{verbatim}
 
-\subsubsection{Description}
-This heuristic incorporates both the \textit{fragile} and \textit{battery} extensions.
 
-The main advantage is that the estimated cost is closer to the actual cost of solving the problem, yet it remains admissible. For instance, we do not account for the time needed to move to the crate's location, which ensures that the heuristic never overestimates the true cost.
+\subsection{Application to Problem 0.5}
+\paragraph{State $S_1$}
 
-\subsubsection{Application to Problem 0.5}
-h = 16.67 
+Given the initial state $S_1$ with the following crate properties:
 
-\subsection{Relaxed version}
-\subsubsection{Pseudocode}
-\begin{verbatim}
-function h_relaxed(state s):
-    h = 0
-    
-    for each crate c not yet on conveyor:
-        travel_time = (c.distance * c.weight) / 150
-        loading_time = 4
-        h += travel_time + loading_time
-
-    return h
-\end{verbatim}
-
-\subsubsection{Description}
-This version ignores most of the constraints, resulting in a simpler and more efficient computation. Despite its simplicity, it remains informative and useful in guiding the planner.
-
-
-\subsubsection{Application to Problem 0.5}
-\textbf{Initial State:}
 \begin{itemize}
-    \item Crate 1: 70kg, distance 10 from loading bay
-    \item Crate 2: 20kg, distance 20 from loading bay
-    \item Both robots at loading bay
-    \item No crates on conveyor
+    \item \textbf{Crate 1}: weight = 70\,kg, distance = 10 units
+    \item \textbf{Crate 2}: weight = 20\,kg, distance = 20 units
 \end{itemize}
 
-h(s) = 15.33\\
-h*(s) = 18.33\\
-h admissible!!
+We compute the heuristic value $h(S_1)$ using the relaxed heuristic.
+
+\paragraph{Crate 1}
+\begin{align*}
+\text{Travel time} &= \frac{70 \times 10}{150} = 4.67 \\
+\text{Loading time} &= 4 \\
+h_1 &= 4.67 + 4 = 8.67
+\end{align*}
+
+\paragraph{Crate 2}
+\begin{align*}
+\text{Travel time} &= \frac{20 \times 20}{150} = 2.67 \\
+\text{Loading time} &= 4 \\
+h_2 &= 2.67 + 4 = 6.67
+\end{align*}
+
+\paragraph{Total heuristic estimate}
+\[
+h(S_1) = h_1 + h_2 = 8.67 + 6.67 = 15.34
+\]
+
+\paragraph{State $S_2$}
+
+We now consider a state $S_2$ that is closer to the goal, in which \textbf{Crate 1 has already been loaded onto the conveyor belt}. Therefore, the heuristic estimate considers only the remaining crate:
+
+\paragraph{Crate 2}
+\begin{align*}
+\text{Travel time} &= \frac{20 \times 20}{150} = 2.67 \\
+\text{Loading time} &= 4 \\
+h_2 &= 2.67 + 4 = 6.67
+\end{align*}
+
+\paragraph{Total heuristic estimate}
+\[
+h(S_2) = h_2 = 6.67
+\]
+
+\paragraph{Observation}
+
+Since state $S_2$ is closer to the goal than $S_1$ (with one crate already loaded), the heuristic value decreases accordingly:
+
+\[
+h(S_2) = 6.67 < h(S_1) = 15.34
+\]
+
+This is consistent with the expected behavior of an admissible heuristic: as the planner progresses toward the goal, the estimated remaining cost should decrease.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -428,35 +741,66 @@ h admissible!!
 \section{Part II-B: Pattern}
 \subsection{Pattern Definition for Problem 0.5}
 Considering the basic domain and problem, we found a possible pattern:
-\begin{itemize}
-    \item move-to-crate()
-    \item move-light-crate-two-robots()
-    \item move-heavy-crate()
-    \item drop
-    \item load-crate
+\begin{enumerate}
+    \item move-to-crate(?m - mover ?c - crate)
+    \item move-light-crate-two-robots(?m1 - mover ?m2 - mover ?c - crate)
+    \item move-heavy-crate(?m1 - mover ?m2 - mover ?c - crate)
+    \item drop-together(?m1 ?m2 - mover ?c - crate ?lb - loading-bay)
+    \item load(?l - loader ?c - crate ?lb - loading-bay)
+\end{enumerate}
+
+\textbf{Complete pattern:}
+ \begin{itemize}
+    \item \texttt{move-to-crate(m1, c1)}, \ldots, \texttt{move-to-crate(m2, c\textsubscript{k})}
+    \item \texttt{move-light-crate-two-robots(m1, m2, c1)}, \ldots, \texttt{move-light-crate-two-robots(m1, m2, c\textsubscript{k})}
+    \item \texttt{move-heavy-crate(m1, m2, c1)}, \ldots, \texttt{move-heavy-crate(m1, m2, c\textsubscript{k})}
+    \item \texttt{drop-together(m1, m2, c1, lb)}, \ldots, \texttt{drop-together(m1, m2, c\textsubscript{k}, lb)}
+    \item \texttt{load(l, c1, lb)}, \ldots, \texttt{load(l, c\textsubscript{k}, lb)}
 \end{itemize}
 
 \subsection{Pattern plan}
 A valid pattern to solve the given problem is the following:
-\\
 
-\[
-\begin{array}{l}
-\text{\textbf{1\textsuperscript{st} pattern repetition}} \rightarrow 
-\underbrace{\textnormal{move-to-crate() ;}}_{1} \quad
-\underbrace{\makebox[4.8cm][c]{\textnormal{move-light-crate-two-robots() ;}}}_{1} \quad\\
-\underbrace{\textnormal{move-heavy() ;}}_{1} \quad
-\underbrace{\textnormal{drop ;}}_{0} \quad
-\underbrace{\textnormal{load-crate()}}_{1}
-\\[2ex]
-\text{\textbf{2\textsuperscript{nd} pattern repetition}} \rightarrow 
-\underbrace{\textnormal{move-to-crate() ;}}_{1} \quad
-\underbrace{\makebox[4.8cm][c]{\textnormal{move-light-crate-two-robots() ;}}}_{0} \quad
-\underbrace{\textnormal{move-heavy() ;}}_{1} \quad \\
-\underbrace{\textnormal{drop ;}}_{0} \quad
-\underbrace{\textnormal{load-crate()}}_{1}
-\end{array}
-\]
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Action} & \textbf{1\textsuperscript{st} Pattern} & \textbf{2\textsuperscript{nd} Pattern} \\
+\hline
+move-to-crate(m1, c1) & 0 & 1 \\
+\hline
+move-to-crate(m2, c1) & 0 & 1 \\
+\hline
+move-to-crate(m1, c2) & 1 & 0 \\
+\hline
+move-to-crate(m2, c2) & 1 & 0 \\
+\hline
+\ldots & 0 & 0\\
+\hline
+move-light-crate-two-robots(m1, m2, c2) & 1 & 0 \\
+\hline
+\ldots & 0 & 0\\
+\hline
+move-heavy-crate(m1, m2, c1) & 0 & 1 \\
+\hline
+\ldots & 0 & 0\\
+\hline
+drop-together(m1, m2, c1, lb) & 0 & 1 \\
+\hline
+drop-together(m1, m2, c2, lb) & 1 & 0 \\
+\hline
+\ldots & 0 & 0\\
+\hline
+load(l, c1, lb) & 0 & 1 \\
+\hline
+load(l, c2, lb) & 1 & 0 \\
+\hline
+\ldots & 0 & 0\\
+\hline
+\end{tabular}
+\caption{Pattern repetition mapping for actions}
+\end{table}
 
 \subsection{Larger Problems}
 
