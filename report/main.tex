@@ -23,15 +23,13 @@
 \input{Title/title.tex}
 
 \section{Part I: PDDL Modeling}
-
 \subsection{Introduction}
-This report presents a PDDL 2.1 model for an automated warehouse scenario, involving robots responsible for transporting crates of varying weights and properties to a loading bay. The domain uses durative actions and numeric fluents to model time and energy constraints. Planning is conducted using the OPTIC planner.
+This report presents a \textbf{PDDL 2.1} model for an automated warehouse scenario involving robots tasked with transporting crates of varying weights and properties to a loading bay. The domain leverages \textit{temporal planning} features, including durative actions and numeric fluents, to accurately represent time and energy constraints. Planning is performed using the \textbf{OPTIC} planner, which supports temporal and numeric domains.
 
-To support planning with OPTIC, we replaced negative preconditions with explicit complementary predicates (e.g., \texttt{not-loading}). We also avoided unsupported features such as equality or derived predicates. Fragility, crate grouping, and multi-robot coordination are handled via preconditions and durative action coordination.
+To ensure compatibility with OPTIC, we replaced negative preconditions with explicit complementary predicates (e.g., \texttt{not-loading}). We also avoided unsupported constructs such as equality and derived predicates. Complex requirements such as crate fragility, crate grouping, and multi-robot coordination are addressed through carefully designed preconditions and the synchronization of durative actions.
 
-We did a basic version of the domain without any extensions and one fully supporting all of them.
+We developed two versions of the domain: a basic one without any extensions, and a complete version incorporating all domain requirements.
 
-menziona temporal planning
 \subsection*{Basic Model}
 \subsection{Domain}
 \subsubsection{Types}
@@ -358,7 +356,7 @@ We designed a relaxation-based heuristic following the principles of delete rela
 
 For problem 0.5 there are two crates with different weights and distances from the loading bay, with always the goal to load all crates on the conveyor belt.
 
-Two versions were implemented: one taking into account also some of the extensions, while the other one is a more relaxed model, making the heuristic simpler and easier to compute but yet informative.
+Two heuristic versions were implemented: one considers some of the problem extensions (e.g., fragility and battery constraints), while the other uses a more relaxed model, simplifying the computation but still providing informative guidance.
 
 \subsection{First version}
 \subsubsection{Pseudocode}
@@ -386,10 +384,11 @@ function h(state s):
 \end{verbatim}
 
 \subsubsection{Description}
-This heuristics also takes into consideration the fragile and battery extensions.
-The advantage of this heuristic is that the cost is closer to the real one, but we are still sure that it never overestimates it, since, for example, we are not considering the travel time to move to the crate.
+This heuristic incorporates both the \textit{fragile} and \textit{battery} extensions.
 
-\subsubsection{Problem 0.5}
+The main advantage is that the estimated cost is closer to the actual cost of solving the problem, yet it remains admissible. For instance, we do not account for the time needed to move to the crate's location, which ensures that the heuristic never overestimates the true cost.
+
+\subsubsection{Application to Problem 0.5}
 h = 16.67 
 
 \subsection{Relaxed version}
@@ -407,9 +406,10 @@ function h_relaxed(state s):
 \end{verbatim}
 
 \subsubsection{Description}
-For this version we relaxed most of the constraints and limits, implementing a cheap computing, but still useful and informative heuristic.
+This version ignores most of the constraints, resulting in a simpler and more efficient computation. Despite its simplicity, it remains informative and useful in guiding the planner.
 
-\subsubsection{Problem 0.5}
+
+\subsubsection{Application to Problem 0.5}
 \textbf{Initial State:}
 \begin{itemize}
     \item Crate 1: 70kg, distance 10 from loading bay
