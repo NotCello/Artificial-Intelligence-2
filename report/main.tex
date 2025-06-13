@@ -27,7 +27,7 @@
 \subsection{Introduction}
 This report presents a \textbf{PDDL 2.1} model for an automated warehouse scenario involving robots tasked with transporting crates of varying weights and properties to a loading bay. The domain leverages \textit{temporal planning} features, including durative actions and numeric fluents, to accurately represent time and energy constraints. Planning is performed using the \textbf{OPTIC} planner, which supports temporal and numeric domains.
 
-To ensure compatibility with OPTIC, we replaced negative preconditions with explicit complementary predicates (e.g., \texttt{not-loading}). We also avoided unsupported constructs such as equality and derived predicates. Complex requirements such as crate fragility, crate grouping, and multi-robot coordination are addressed through carefully designed preconditions and the synchronization of durative actions.
+To ensure compatibility with OPTIC, we replaced negative preconditions with explicit complementary predicates (e.g., \texttt{not-loading}). We also avoided unsupported constructs such as equality and derived predicates. Complex requirements like crate fragility, crate grouping, and multi-robot coordination are addressed through carefully designed preconditions and the synchronization of durative actions.
 
 We developed two versions of the domain: a basic one without any extensions, and a complete version incorporating all domain requirements.
 
@@ -199,6 +199,7 @@ Makespan: 22.008\\
 States evaluated: 26\\
 Planner found 1 plan(s) in 33.516secs.\\
 
+\paragraph{Ground Size:} 
 
 \subsubsection*{Problem 2}
 \begin{figure}[H]
@@ -538,6 +539,7 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 47.012: (finalize-group groupa)  [0.001]\\
 
 
+
 \subsubsection*{Problem 3}
 With a battery level of 20, no valid plan is found. This is due to Crate 3, which has the following characteristics:
 \begin{itemize}
@@ -744,7 +746,9 @@ Considering the basic domain and problem, we found a possible pattern:
 \begin{enumerate}
     \item move-to-crate(?m - mover ?c - crate)
     \item move-light-crate-two-robots(?m1 - mover ?m2 - mover ?c - crate)
+    \item move-light-crate(?m - mover ?c - crate)
     \item move-heavy-crate(?m1 - mover ?m2 - mover ?c - crate)
+    \item drop(?m - mover ?c - crate ?lb - loading-bay)
     \item drop-together(?m1 ?m2 - mover ?c - crate ?lb - loading-bay)
     \item load(?l - loader ?c - crate ?lb - loading-bay)
 \end{enumerate}
@@ -753,14 +757,15 @@ Considering the basic domain and problem, we found a possible pattern:
  \begin{itemize}
     \item \texttt{move-to-crate(m1, c1)}, \ldots, \texttt{move-to-crate(m2, c\textsubscript{k})}
     \item \texttt{move-light-crate-two-robots(m1, m2, c1)}, \ldots, \texttt{move-light-crate-two-robots(m1, m2, c\textsubscript{k})}
+    \item \texttt{move-light-crate(m, c1)}, \ldots, \texttt{move-light-crate(m, c\textsubscript{k})}
     \item \texttt{move-heavy-crate(m1, m2, c1)}, \ldots, \texttt{move-heavy-crate(m1, m2, c\textsubscript{k})}
+    \item \texttt{drop(m, c1, lb)}, \ldots, \texttt{drop(m, c\textsubscript{k}, lb)}
     \item \texttt{drop-together(m1, m2, c1, lb)}, \ldots, \texttt{drop-together(m1, m2, c\textsubscript{k}, lb)}
     \item \texttt{load(l, c1, lb)}, \ldots, \texttt{load(l, c\textsubscript{k}, lb)}
 \end{itemize}
 
 \subsection{Pattern plan}
-A valid pattern to solve the given problem is the following:
-
+A valid pattern with bound 2 to solve the given problem is the following:
 
 \begin{table}[H]
 \centering
@@ -803,10 +808,8 @@ load(l, c2, lb) & 1 & 0 \\
 \end{table}
 
 \subsection{Larger Problems}
+As the number of crates increases, the bound will increase linearly as well. Considering a problem similar to Problem 0.5 but with 3 crates instead of 2, it is easy to see that the bound would be equal to 3.
 
-\subsection{Discussion on the Bound}
-
-
-\subsection{Conclusion}
+It is important to note that if the characteristics of the boxes are changed (for example, by adding properties from extensions such as fragility or group membership), the pattern itself will need to be modified to include actions required to achieve the goal.
 
 \end{document}
