@@ -35,8 +35,6 @@
         (mover-with-crate ?m - mover ?c - crate)
         (is-charging ?m - mover)
         (not-charging ?m - mover)
-        (is-moving ?m - mover)
-        (not-moving ?m - mover)
     )
         
     
@@ -62,12 +60,8 @@
             (at start (not (free ?m)))
             (at end (at ?m ?c))
             (at end (free ?m))
-            (at end (not (mover-at-loading-bay ?m)))
+            (at start (not (mover-at-loading-bay ?m)))
             (at end (decrease (battery ?m) (/ (distance ?c) 10)))
-            (at start (is-moving ?m))
-            (at end (not (is-moving ?m)))
-            (at start (not(not-moving ?m)))
-            (at end (not-moving ?m))
         )
     )
 
@@ -92,10 +86,6 @@
             (at end (mover-at-loading-bay ?m))
             (at end (mover-with-crate ?m ?c))
             (at end (decrease (battery ?m) (/ (* (distance ?c) (weight ?c)) 100)))
-            (at start (is-moving ?m))
-            (at end (not (is-moving ?m)))
-            (at start (not(not-moving ?m)))
-            (at end (not-moving ?m))
         )
     )
 
@@ -131,15 +121,6 @@
 
             (at end (decrease (battery ?m1) (/ (* (distance ?c) (weight ?c)) 100)))
             (at end (decrease (battery ?m2) (/ (* (distance ?c) (weight ?c)) 100)))
-            
-            (at start (is-moving ?m1))
-            (at end (not (is-moving ?m1)))
-            (at start (not(not-moving ?m1)))
-            (at end (not-moving ?m1))
-            (at start (is-moving ?m2))
-            (at end (not (is-moving ?m2)))
-            (at start (not(not-moving ?m2)))
-            (at end (not-moving ?m2))
         )
     )
 
@@ -174,15 +155,6 @@
 
             (at end (decrease (battery ?m1) (/ (* (distance ?c) (weight ?c)) 150)))
             (at end (decrease (battery ?m2) (/ (* (distance ?c) (weight ?c)) 150)))
-
-            (at start (is-moving ?m1))
-            (at end (not (is-moving ?m1)))
-            (at start (not(not-moving ?m1)))
-            (at end (not-moving ?m1))
-            (at start (is-moving ?m2))
-            (at end (not (is-moving ?m2)))
-            (at start (not(not-moving ?m2)))
-            (at end (not-moving ?m2))
         )
     )
 
@@ -477,7 +449,6 @@
         :condition (and 
             (over all (mover-at-loading-bay ?m))
             (at start (not-charging ?m))
-            (over all (not-moving ?m))
         )
         :effect (and             
             (at end (mover-at-loading-bay ?m))

@@ -80,9 +80,6 @@
         (not-charging mover2)
         (=(battery mover1) 20)
         (=(battery mover2) 20)
-        
-        (not-moving mover1)
-        (not-moving mover2)
     )
 
     ; Goal state
