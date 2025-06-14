@@ -436,7 +436,7 @@ Loads an individual light crate not belonging to any group. \\
 Same as \texttt{load-group}, but for lightweight crates. \\
 \hline
  
-\texttt{load-fragile-heavy-create} & 6 & 
+\texttt{load-fragile-heavy-crate} & 6 & 
 Handles the loading of fragile crates by the only loader that can pick heavy crates, requiring additional time for careful operation. \\
 \hline
  
@@ -445,11 +445,11 @@ Same as load-fragile-heavy-create but for crates belonging to a group. \\
 \hline
  
 \texttt{load-fragile-crate} & 6 & 
-Loads an individual fragile crate not belonging to any group. \\
+Loads an individual fragile and light crate not belonging to any group. \\
 \hline
  
 \texttt{load-fragile-group} & 6 & 
-Loads a fragile crate that belongs to a group. \\
+Loads a fragile and light crate that belongs to a group. \\
 \hline
  
 \texttt{charge-battery} & 5 & 
@@ -513,6 +513,36 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 17.340: (drop-together mover2 mover1 crate1 loading-bay)  [0.001]\\
 17.341: (load loader1 crate1 loading-bay)  [4.000]\\
 
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
+\hline
+\texttt{move-to-crate} & 2 movers $\times$ 3 crates & 6 \\
+\texttt{move-light-crate} & 2 movers $\times$ \{crate2, crate3\} & 4 \\
+\texttt{move-heavy-crate} & 2 movers ($m_1 \ne m_2$) $\times$ crate1 & 2 \\
+\texttt{move-light-crate-two-robots} & 2 movers ($m_1 \ne m_2$) $\times$ \{crate2, crate3\} & 4 \\
+\texttt{load} & loader1 $\times$ crate1 $\times$ 1 bay & 1 \\
+\texttt{load-light-crate} & 2 loaders $\times$ crate3 $\times$ 1 bay & 2 \\
+\texttt{load-group} & loader1 $\times$ crate3 $\times$ groupA $\times$ 1 bay & 1 \\
+\texttt{load-light-crate-group} & 2 loaders $\times$ crate3 $\times$ groupA $\times$ 1 bay & 2 \\
+\texttt{load-heavy-fragile-group} & loader1 $\times$ crate2 $\times$ groupA $\times$ 1 bay & 1 \\
+\texttt{load-fragile-crate} & None & 0 \\
+\texttt{load-fragile-group} & 2 loaders $\times$ crate2 $\times$ groupA $\times$ 1 bay & 2 \\
+\texttt{load-fragile-heavy-create} & None & 0 \\
+\texttt{finalize-group} & groupA & 1 \\
+\texttt{put-cap-together} & 2 loaders ($l_1 \ne l_2$) $\times$ groupA & 2 \\
+\texttt{remove-cap-together} & 2 loaders ($l_1 \ne l_2$) $\times$ groupA & 2 \\
+\texttt{drop} & 2 mover $\times$ 3 crates $\times$ 1 bay & 6 \\
+\texttt{drop-together} & 2 movers ($m_1 \ne m_2$) $\times$ 3 crates $\times$ 1 bay & 6 \\
+\texttt{charge-battery} & 2 movers $\times$ 1 bay & 2 \\
+\hline
+\textbf{Total} & & \textbf{44} \\
+\hline
+\end{tabular}
+\end{table}
+
 \subsubsection*{Problem 2}
 \begin{figure}[H]
     \centering
@@ -551,7 +581,36 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 41.011: (load-heavy-fragile-group crate2 loader1 groupa loading-bay)  [6.000]\\
 47.012: (finalize-group groupa)  [0.001]\\
 
-
+ 
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
+\hline
+\texttt{move-to-crate} & 2 movers × 4 crates & 8 \\
+\texttt{move-light-crate} & 2 movers × \{crate3, crate4\} & 4 \\
+\texttt{move-heavy-crate} & 2 movers ($m_1 \ne m_2$) × \{crate1, crate2\} & 4 \\
+\texttt{move-light-crate-two-robots} & 2 movers ($m_1 \ne m_2$) × \{crate3, crate4\} & 4 \\
+\texttt{load} & None & 0 \\
+\texttt{load-light-crate} & None & 0 \\
+\texttt{load-group} \textbf{(aggiungere gruppi/ da rivedere)} & loader1 × \{crate1, crate3, crate4\} & 3 \\
+\texttt{load-light-crate-group} & 2 loader × \{crate3, crate4\} & 4 \\
+\texttt{load-heavy-fragile-group} & loader1 × crate2 & 1 \\
+\texttt{load-fragile-crate} & None & 0 \\
+\texttt{load-fragile-group} & 2 loader × crate2 & 2 \\
+\texttt{load-fragile-heavy-create} & None & 0 \\
+\texttt{finalize-group} & 2 group & 2 \\
+\texttt{put-cap-together} & 2 loaders ($l_1 \ne l_2$) × 2 groups & 4 \\
+\texttt{remove-cap-together} & 2 loaders ($l_1 \ne l_2$) × 2 groups & 4 \\
+\texttt{drop} & 2 movers × 4 crates & 8 \\
+\texttt{drop-together} & 2 movers ($m_1 \ne m_2$) × 4 crates & 8 \\
+\texttt{charge-battery} & 2 movers & 2 \\
+\hline
+\textbf{Total} &  & \textbf{62} \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsubsection*{Problem 3}
 With a battery level of 20, no valid plan is found. This is due to Crate 3, which has the following characteristics:
@@ -606,6 +665,37 @@ Since the available battery (20) is insufficient to perform the action (requires
 69.010: (load-group loader1 crate3 groupa loading-bay)  [4.000]\\
 73.011: (finalize-group groupa)  [0.001]\\
 
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Azione} & \textbf{Parametri coinvolti} & \textbf{Groundings} \\
+\hline
+\texttt{move-to-crate} & 2 mover $\times$ 4 crate & 8 \\
+\texttt{move-light-crate} & 2 mover $\times$ crate4 & 2 \\
+\texttt{move-heavy-crate} & 2 coppie mover ($m_1\neq m_2$) $\times$ \{crate1,\,crate2,\,crate3\} & 6 \\
+\texttt{move-light-crate-two-robots} & 2 coppie mover $\times$ crate4 & 2 \\
+\texttt{load} & loader1 $\times$ crate4 $\times$ 1 bay & 1 \\
+\texttt{load-light-crate} & 2 loader $\times$ crate4 $\times$ 1 bay & 2 \\
+\texttt{load-group} & loader1 $\times$ \{crate1,\,crate2,\,crate3\} $\times$ groupA $\times$ 1 bay & 3 \\
+\texttt{load-light-crate-group} & (nessun \textit{light} crate in gruppo) & 0 \\
+\texttt{load-heavy-fragile-group} & loader1 $\times$ crate2 $\times$ groupA $\times$ 1 bay & 1 \\
+\texttt{load-fragile-crate} & (nessuna combinazione) & 0 \\
+\texttt{load-fragile-group} & 2 loader $\times$ crate2 $\times$ groupA $\times$ 1 bay & 2 \\
+\texttt{load-fragile-heavy-create} & (nessuna combinazione) & 0 \\
+\texttt{finalize-group} & 2 group & 2 \\
+\texttt{put-cap-together} & 2 coppie loader ($l_1\neq l_2$) $\times$ 2 group & 4 \\
+\texttt{remove-cap-together} & 2 coppie loader ($l_1\neq l_2$) $\times$ 2 group & 4 \\
+\texttt{drop} & 2 mover $\times$ 4 crate $\times$ 1 bay & 8 \\
+\texttt{drop-together} & 2 coppie mover ($m_1\neq m_2$) $\times$ 4 crate $\times$ 1 bay & 8 \\
+\texttt{charge-battery} & 2 mover $\times$ 1 bay & 2 \\
+\hline
+\textbf{Totale} &  & \textbf{55} \\
+\hline
+\end{tabular}
+\caption{Numero di groundings per ogni schema d'azione in \texttt{warehouse-problem-3}}
+\end{table}
+
 \subsubsection*{Problem 4}
 \begin{figure}[H]
     \centering
@@ -656,6 +746,37 @@ States evaluated: 395\\
 States pruned: 0\\
 Time: 0.40\\
 Planner found 1 plan(s) in 33.727secs.\\
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Groundings} \\
+\hline
+\texttt{move-to-crate} & 2 movers $\times$ 6 crate & 12 \\
+\texttt{move-light-crate} & 2 movers $\times$ 6 crate & 12 \\
+\texttt{move-heavy-crate} & None & 0 \\
+\texttt{move-light-crate-two-robots} & 2 movers $\times$ 6 crate & 12 \\
+\texttt{load} & 2 loader $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{load-light-crate} & 2 loader $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{load-group} & (nessun \textit{heavy} crate in gruppo) & 0 \\
+\texttt{load-light-crate-group} & 2 loader $\times$ crate1,2,3,4,5 $\times$ groupA,B $\times$ 1 bay & 20 \\
+\texttt{load-heavy-fragile-group} & (nessun crate è \textit{heavy}) & 0 \\
+\texttt{load-fragile-crate} & (nessun loader con capacità fragile) & 0 \\
+\texttt{load-fragile-group} & 2 loader $\times$ crate2,3,4,5 $\times$ groupA,B $\times$ 1 bay & 16 \\
+\texttt{load-fragile-heavy-create} & (nessun crate è \textit{heavy}) & 0 \\
+\texttt{finalize-group} & 2 group & 2 \\
+\texttt{put-cap-together} & 2 coppie loader $\times$ 2 group & 4 \\
+\texttt{remove-cap-together} & 2 coppie loader $\times$ 2 group & 4 \\
+\texttt{drop} & 2 mover $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{drop-together} & 2 coppie mover $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{charge-battery} & 2 mover $\times$ 1 bay & 2 \\
+\hline
+\textbf{Totale} &  & \textbf{136} \\
+\hline
+\end{tabular}
+\caption{Numero di groundings per ogni schema d'azione in \texttt{warehouse-problem-4}}
+\end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
