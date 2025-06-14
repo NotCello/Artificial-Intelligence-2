@@ -298,6 +298,7 @@
             (at start (is-loader-free ?loader))
             (at start (not-group-crate ?c))
             (at start (not-cap ?loader))
+            (at start (light ?c))
         )
         :effect (and
             
@@ -321,7 +322,8 @@
             (at start (fragile ?c))            
             (at start (is-loader-free ?loader))
             (at start (crate-group ?c ?g))
-            (at start (cap ?loader ?g)) 
+            (at start (cap ?loader ?g))
+            (at start (light ?c)) 
 
         )
         :effect (and
