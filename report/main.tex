@@ -201,6 +201,7 @@ Planner found 1 plan(s) in 33.516secs.\\
 
 \paragraph{Ground Size:} 
 
+
 \subsubsection*{Problem 2}
 \begin{figure}[H]
     \centering
@@ -316,9 +317,25 @@ Planner found 1 plan(s) in 32.912secs.\\
 
 \newpage
 \subsection*{Extensions}
-\subsection{Domain}
+
+All required extensions were successfully implemented by introducing new predicates, actions, and functions into the base domain. Existing actions were accordingly modified to ensure compatibility and full integration of the new requirements.  An overview of the extensions is presented below, followed by a brief description of all the additions made to the base domain.
+
+\paragraph{Group Extension.}
+To support crate groups, we introduced the predicate \texttt{(cap ?l - loader ?g - group)} as a symbolic flag. When the first crate from a group is handled, the predicate is enabled to indicate that the loaders are currently dealing with group \texttt{?g}. This predicate remains true until all crates belonging to that group have been loaded. We named it \texttt{cap} as a metaphor—imagining that loaders metaphorically "put on a cap" while handling a group, and "remove it" only once the group is fully processed.
+
+\paragraph{Multiple Loaders.}
+To model the addition of a second loader—one that is less capable and cannot handle heavy crates—we introduced the predicate \texttt{(can-load-heavy ?l - loader)}. This allows the domain to differentiate between loaders with respect to crate weight capacity. The base and newly defined load actions check this predicate to enforce the limitation. As soon as one of the two loaders has started the process, the loading bay area is freed, so that the other loader can proceed handling new crates.
+
+\paragraph{Battery Extension.}
+Movers are now equipped with energy levels, represented by the numeric function \texttt{(battery ?m - mover)}. A new predicate \texttt{(is-charging ?m - mover)} indicates whether a mover is currently charging and thus unavailable for transportation tasks. Movement actions such as \texttt{move-to-crate} and \texttt{move-heavy-crate} include preconditions that require the mover's battery to be greater than the action's duration. The battery level is then decreased by the action’s duration as part of the action’s effects. The charging procedure was implemented as a fixed-duration durative action, representing the substitution of the battery rather than gradual recharging.
+
+\paragraph{Fragile Crates.}
+Transporting fragile crates did not necessitate new movement actions, since the existing \texttt{move-heavy-crate} action was sufficient. However, new loading actions were defined specifically to handle fragile crates, reflecting any special constraints associated with their handling.
+
+
+\subsection{Additions to the Base Domain}
 \subsubsection{Predicates}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \begin{tabular}{|p{8cm}|p{8cm}|}
 \hline
@@ -331,14 +348,6 @@ Indicates that a mover is currently charging. Useful for modeling energy constra
  
 \texttt{(not-charging ?m - mover)} & 
 Complement to \texttt{is-charging}. Helps enforce mutually exclusive states for energy use management. \\
-\hline
- 
-\texttt{(is-moving ?m - mover)} & 
-Represents the state of active motion. \\
-\hline
- 
-\texttt{(not-moving ?m - mover)} & 
-Used to ensure a mover is idle while charging. \\
 \hline
  
 \texttt{(crate-group ?c - crate ?g - group)} & 
@@ -360,6 +369,10 @@ Represents a capability relationship where a loader can handle a specific group 
 \texttt{(not-cap ?l - loader)} & 
 Complement to cap. Used to load crates not belonging to any group. \\
 \hline
+
+\texttt{(can-load-heavy ?l - loader)} & 
+Indicates that the loader is capable of loading heavy crates. \\
+\hline
  
 \texttt{(fragile ?c - crate)} & 
 Marks crates that require special handling. Enables modeling of constraints such as slower loading time. \\
@@ -375,7 +388,7 @@ Complement to fragile. \\
 
 \newpage
 \subsubsection{Functions}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \begin{tabular}{|p{4.5cm}|p{8cm}|}
 \hline
@@ -480,7 +493,7 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 ; plan found with metric 21.341\\
 ; states evaluated so far: 41\\
 ; states pruned based on pre-heuristic cost lower bound: 0\\
-; time 0.14\\
+; time 0.16\\
 0.000: (move-to-crate mover2 crate3)  [2.000]\\
 0.000: (move-to-crate mover1 crate3)  [2.000]\\
 0.000: (put-cap-together loader2 loader1 groupa)  [0.001]\\
@@ -509,9 +522,9 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 \end{figure}
 
 ; plan found with metric 47.012\\
-; states evaluated so far: 39744\\
-; states pruned based on pre-heuristic cost lower bound: 2322\\
-; time 27.79\\
+; states evaluated so far: 214\\
+; states pruned based on pre-heuristic cost lower bound: 0\\
+; time 0.22\\
 0.000: (move-to-crate mover1 crate1)  [1.000]\\
 0.000: (move-to-crate mover2 crate4)  [1.000]\\
 0.000: (put-cap-together loader2 loader1 groupb)  [0.001]\\
@@ -562,11 +575,10 @@ Since the available battery (20) is insufficient to perform the action (requires
     \caption{Problem 3 plan}
     \label{fig:enter-label}
 \end{figure}
-
 ; plan found with metric 73.011\\
-; states evaluated so far: 4919\\
+; states evaluated so far: 4658\\
 ; states pruned based on pre-heuristic cost lower bound: 4928\\
-; time 4.34\\
+; time 4.23\\
 0.000: (move-to-crate mover1 crate1)  [2.000]\\
 0.000: (finalize-group groupb)  [0.001]\\
 0.000: (move-to-crate mover2 crate4)  [1.000]\\
@@ -602,10 +614,7 @@ Since the available battery (20) is insufficient to perform the action (requires
     \label{fig:enter-label}
 \end{figure}
 
-; plan found with metric 47.349\\
-; states evaluated so far: 560\\
-; states pruned based on pre-heuristic cost lower bound: 0\\
-; time 0.47\\
+Plan found:\\
 0.000: (move-to-crate mover1 crate2)  [2.000]\\
 0.000: (move-to-crate mover2 crate6)  [1.000]\\
 1.001: (move-light-crate mover2 crate6)  [1.000]\\
@@ -641,7 +650,12 @@ Since the available battery (20) is insufficient to perform the action (requires
 41.347: (drop-together mover2 mover1 crate3 loading-bay)  [0.001]\\
 41.348: (load-heavy-fragile-group crate3 loader1 groupb loading-bay)  [6.000]\\
 47.349: (finalize-group groupb)  [0.001]\\
-
+Metric: 47.349\\
+Makespan: 47.349999999999994\\
+States evaluated: 395\\
+States pruned: 0\\
+Time: 0.40\\
+Planner found 1 plan(s) in 33.727secs.\\
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
