@@ -50,8 +50,6 @@
 
         (not-charging mover1)
         (not-charging mover2)
-        (not-moving mover1)
-        (not-moving mover2)
         (= (battery mover1) 20)
         (= (battery mover2) 20)
         
