@@ -199,7 +199,30 @@ Makespan: 22.008\\
 States evaluated: 26\\
 Planner found 1 plan(s) in 33.516secs.\\
 
-\paragraph{Ground Size:} 
+
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
+\hline
+\texttt{move-to-crate} & 2 movers $\times$ 3 crate & 6 \\
+\texttt{move-light-crate} & 2 movers $\times$ \{crate2, crate3\} & 4 \\
+\texttt{move-heavy-crate} & 2 movers $(m_1 \neq m_2)$ x \{crate1\} & 2 \\
+\texttt{move-light-crate-two-robots} & 2 x mover $(m_1 \neq m_2)$ x \{crate2, crate3\} & 4 \\
+\texttt{drop} & 2 mover $\times$ \{crate2, crate3\} x 1 bay & 4 \\
+\texttt{drop-together} & 2 mover x 3 crates $\times$ 1 bay & 6 \\
+\texttt{load-crate} & 1 loader $\times$ 3 crate $\times$ 1 bay & 3 \\
+\hline
+\textbf{Total} & & \textbf{29} \\
+\hline
+\end{tabular}
+%\caption{Numero di groundings per ciascuna azione in \texttt{warehouse-problem-1}}
+\end{table}
+
+
+
 
 
 \subsubsection*{Problem 2}
@@ -235,6 +258,31 @@ Planner found 1 plan(s) in 33.516secs.\\
 33.013: (drop mover1 crate1 loading-bay)  [0.001]\\
 33.014: (load-crate loader crate3 loading-bay)  [4.000]\\
 33.014: (load-crate loader crate1 loading-bay)  [4.000]\\
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
+\hline
+\texttt{move-to-crate} & 2 mover $\times$ 4 crate & 8 \\
+\texttt{move-light-crate} & 2 mover $\times$ \{crate3, crate4\} & 4 \\
+\texttt{move-heavy-crate} & 2 mover $(m_1 \neq m_2)$ $\times$ \{crate1, crate2\} & 4 \\
+\texttt{move-light-crate-two-robots} & 2 mover $(m_1 \neq m_2)$ $\times$ \{crate3, crate4\} & 4 \\
+\texttt{drop} & 2 mover $\times$ \{crate1, crate2\} $\times$ 1 bay & 4 \\
+\texttt{drop-together} & 2 mover $\times$ 4 crate $\times$ 1 bay & 8 \\
+\texttt{load-crate} & 1 loader $\times$ 4 crate $\times$ 1 bay & 4 \\
+\hline
+\textbf{Total} & & \textbf{36} \\
+\hline
+\end{tabular}
+%\caption{Numero di groundings per ciascuna azione in \texttt{warehouse-problem-1}}
+\end{table}
+
+
+
+
+
 
 \subsubsection*{Problem 3}
 \begin{figure}[H]
@@ -273,6 +321,29 @@ Planner found 1 plan(s) in 33.516secs.\\
 43.013: (load-crate loader crate2 loading-bay)  [4.000]\\
 47.014: (drop mover1 crate3 loading-bay)  [0.001]\\
 47.015: (load-crate loader crate3 loading-bay)  [4.000]\\
+
+\begin{table}[h!]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
+\hline
+\texttt{move-to-crate} & 2 mover $\times$ 4 crate & 8 \\
+\texttt{move-light-crate} & 2 mover $\times$ \{crate4\} & 2 \\
+\texttt{move-heavy-crate} & 2 mover $(m_1 \neq m_2)$ $\times$ \{crate1, crate2, crate3\} & 6 \\
+\texttt{move-light-crate-two-robots} & 2 mover $(m_1 \neq m_2)$ $\times$ \{crate4\} & 2 \\
+\texttt{drop} & 2 mover $\times$ \{crate4\} $\times$ 1 bay & 2 \\
+\texttt{drop-together} & 2 mover $\times$ 4 crate $\times$ 1 bay & 8 \\
+\texttt{load-crate} & 1 loader $\times$ 4 crate $\times$ 1 bay & 4 \\
+\hline
+\textbf{Total} & & \textbf{32} \\
+\hline
+\end{tabular}
+}
+%\caption{Numero di groundings per ciascuna azione in \texttt{warehouse-problem-1} con 3 casse pesanti e 1 leggera}
+\end{table}
+
 
 \subsubsection*{Problem 4}
 \begin{figure}[H]
@@ -313,6 +384,27 @@ Metric: 33.682\\
 Makespan: 33.682\\
 States evaluated: 78\\
 Planner found 1 plan(s) in 32.912secs.\\
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
+\hline
+\texttt{move-to-crate} & 2 mover $\times$ 6 crate & 12 \\
+\texttt{move-light-crate} & 2 mover $\times$ 6 crate & 12 \\
+\texttt{move-heavy-crate} & None & 0 \\
+\texttt{move-light-crate-two-robots} & 2 mover $(m_1 \neq m_2)$ $\times$ 6 crate & 12 \\
+\texttt{drop} & 2 mover $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{drop-together} & 2 mover $(m_1 \neq m_2)$ $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{load-crate} & 1 loader $\times$ 6 crate $\times$ 1 bay & 6 \\
+\hline
+\textbf{Total} & & \textbf{66} \\
+\hline
+\end{tabular}
+%\caption{Numero di groundings per ciascuna azione in \texttt{warehouse-problem-1} con 6 casse leggere}
+\end{table}
+
 
 
 \newpage
@@ -520,25 +612,25 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 \textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
 \hline
 \texttt{move-to-crate} & 2 movers $\times$ 3 crates & 6 \\
-\texttt{move-light-crate} & 2 movers $\times$ \{crate2, crate3\} & 4 \\
-\texttt{move-heavy-crate} & 2 movers ($m_1 \ne m_2$) $\times$ crate1 & 2 \\
+\texttt{move-light-crate} & 2 movers $\times$ \{crate3\} & 2 \\
+\texttt{move-heavy-crate} & 2 movers ($m_1 \ne m_2$) $\times$ \{crate1\} & 2 \\
 \texttt{move-light-crate-two-robots} & 2 movers ($m_1 \ne m_2$) $\times$ \{crate2, crate3\} & 4 \\
-\texttt{load} & loader1 $\times$ crate1 $\times$ 1 bay & 1 \\
-\texttt{load-light-crate} & 2 loaders $\times$ crate3 $\times$ 1 bay & 2 \\
-\texttt{load-group} & loader1 $\times$ crate3 $\times$ groupA $\times$ 1 bay & 1 \\
-\texttt{load-light-crate-group} & 2 loaders $\times$ crate3 $\times$ groupA $\times$ 1 bay & 2 \\
-\texttt{load-heavy-fragile-group} & loader1 $\times$ crate2 $\times$ groupA $\times$ 1 bay & 1 \\
+\texttt{load} & loader1 $\times$ \{crate1\} $\times$ 1 bay & 1 \\
+\texttt{load-light-crate} & None & 0 \\
+\texttt{load-group} & loader1 $\times$ \{crate3\} $\times$ groupA $\times$ 1 bay & 1 \\
+\texttt{load-light-crate-group} & 2 loaders $\times$ \{crate3\} $\times$ groupA $\times$ 1 bay & 2 \\
+\texttt{load-heavy-fragile-group} & loader1 $\times$ \{crate2\} $\times$ groupA $\times$ 1 bay & 1 \\
 \texttt{load-fragile-crate} & None & 0 \\
-\texttt{load-fragile-group} & 2 loaders $\times$ crate2 $\times$ groupA $\times$ 1 bay & 2 \\
+\texttt{load-fragile-group} & 2 loaders $\times$ \{crate2\} $\times$ groupA $\times$ 1 bay & 2 \\
 \texttt{load-fragile-heavy-create} & None & 0 \\
 \texttt{finalize-group} & groupA & 1 \\
 \texttt{put-cap-together} & 2 loaders ($l_1 \ne l_2$) $\times$ groupA & 2 \\
 \texttt{remove-cap-together} & 2 loaders ($l_1 \ne l_2$) $\times$ groupA & 2 \\
-\texttt{drop} & 2 mover $\times$ 3 crates $\times$ 1 bay & 6 \\
+\texttt{drop} & 2 mover $\times$ \{crate3\} $\times$ 1 bay & 2 \\
 \texttt{drop-together} & 2 movers ($m_1 \ne m_2$) $\times$ 3 crates $\times$ 1 bay & 6 \\
 \texttt{charge-battery} & 2 movers $\times$ 1 bay & 2 \\
 \hline
-\textbf{Total} & & \textbf{44} \\
+\textbf{Total} & & \textbf{36} \\
 \hline
 \end{tabular}
 \end{table}
@@ -584,6 +676,7 @@ Complement to put-cap-together. Action executed when the loading of a group is f
  
 \begin{table}[h!]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|l|c|}
 \hline
 \textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
@@ -594,23 +687,26 @@ Complement to put-cap-together. Action executed when the loading of a group is f
 \texttt{move-light-crate-two-robots} & 2 movers ($m_1 \ne m_2$) × \{crate3, crate4\} & 4 \\
 \texttt{load} & None & 0 \\
 \texttt{load-light-crate} & None & 0 \\
-\texttt{load-group} \textbf{(aggiungere gruppi/ da rivedere)} & loader1 × \{crate1, crate3, crate4\} & 3 \\
-\texttt{load-light-crate-group} & 2 loader × \{crate3, crate4\} & 4 \\
-\texttt{load-heavy-fragile-group} & loader1 × crate2 & 1 \\
+\texttt{load-group}  & \{loader1\} × \{crate1, crate3, crate4\} x 1 group x 1 bay  & 3 \\
+\texttt{load-light-crate-group} & 2 loader × \{crate3, crate4\} x 1 group x 1 bay & 4 \\
+\texttt{load-heavy-fragile-group} & loader1 × \{crate2\} x 1 group x 1 bay & 1 \\
 \texttt{load-fragile-crate} & None & 0 \\
-\texttt{load-fragile-group} & 2 loader × crate2 & 2 \\
+\texttt{load-fragile-group} & None & 0 \\
 \texttt{load-fragile-heavy-create} & None & 0 \\
-\texttt{finalize-group} & 2 group & 2 \\
+\texttt{finalize-group} & 2 groups & 2 \\
 \texttt{put-cap-together} & 2 loaders ($l_1 \ne l_2$) × 2 groups & 4 \\
 \texttt{remove-cap-together} & 2 loaders ($l_1 \ne l_2$) × 2 groups & 4 \\
-\texttt{drop} & 2 movers × 4 crates & 8 \\
-\texttt{drop-together} & 2 movers ($m_1 \ne m_2$) × 4 crates & 8 \\
-\texttt{charge-battery} & 2 movers & 2 \\
+\texttt{drop} & 2 movers x \{crate3, crate4\} x 1 bay & 4 \\
+\texttt{drop-together} & 2 movers ($m_1 \ne m_2$) × 4 crates x 1 bay & 8 \\
+\texttt{charge-battery} & 2 movers x 1 bay & 2 \\
 \hline
-\textbf{Total} &  & \textbf{62} \\
+\textbf{Total} &  & \textbf{52} \\
 \hline
 \end{tabular}
+}
 \end{table}
+
+
 
 \subsubsection*{Problem 3}
 With a battery level of 20, no valid plan is found. This is due to Crate 3, which has the following characteristics:
@@ -667,33 +763,35 @@ Since the available battery (20) is insufficient to perform the action (requires
 
 \begin{table}[h!]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|l|c|}
 \hline
-\textbf{Azione} & \textbf{Parametri coinvolti} & \textbf{Groundings} \\
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
 \hline
 \texttt{move-to-crate} & 2 mover $\times$ 4 crate & 8 \\
-\texttt{move-light-crate} & 2 mover $\times$ crate4 & 2 \\
-\texttt{move-heavy-crate} & 2 coppie mover ($m_1\neq m_2$) $\times$ \{crate1,\,crate2,\,crate3\} & 6 \\
-\texttt{move-light-crate-two-robots} & 2 coppie mover $\times$ crate4 & 2 \\
-\texttt{load} & loader1 $\times$ crate4 $\times$ 1 bay & 1 \\
-\texttt{load-light-crate} & 2 loader $\times$ crate4 $\times$ 1 bay & 2 \\
-\texttt{load-group} & loader1 $\times$ \{crate1,\,crate2,\,crate3\} $\times$ groupA $\times$ 1 bay & 3 \\
-\texttt{load-light-crate-group} & (nessun \textit{light} crate in gruppo) & 0 \\
-\texttt{load-heavy-fragile-group} & loader1 $\times$ crate2 $\times$ groupA $\times$ 1 bay & 1 \\
-\texttt{load-fragile-crate} & (nessuna combinazione) & 0 \\
-\texttt{load-fragile-group} & 2 loader $\times$ crate2 $\times$ groupA $\times$ 1 bay & 2 \\
-\texttt{load-fragile-heavy-create} & (nessuna combinazione) & 0 \\
+\texttt{move-light-crate} & 2 mover $\times$ \{crate4\} & 2 \\
+\texttt{move-heavy-crate} & 2 movers ($m_1\neq m_2$) $\times$ \{crate1,\,crate2,\,crate3\} & 6 \\
+\texttt{move-light-crate-two-robots} &2 movers ($m_1\neq m_2$) $\times$ \{crate4\} & 2 \\
+\texttt{load} & 2 loaders $\times$ \{crate4\} $\times$ 1 bay & 2 \\
+\texttt{load-light-crate} & 2 loaders $\times$ \{crate4\} $\times$ 1 bay & 2 \\
+\texttt{load-group} & \{loader1\} $\times$ \{crate1, crate3\} $\times$ \{groupA\} $\times$ 1 bay & 2 \\
+\texttt{load-light-crate-group} & None & 0 \\
+\texttt{load-heavy-fragile-group} & \{loader1\} $\times$ \{crate2\} $\times$ \{groupA\} $\times$ 1 bay & 1 \\
+\texttt{load-fragile-crate} & None & 0 \\
+\texttt{load-fragile-group} & None & 0 \\
+\texttt{load-fragile-heavy-crate} & None & 0 \\
 \texttt{finalize-group} & 2 group & 2 \\
-\texttt{put-cap-together} & 2 coppie loader ($l_1\neq l_2$) $\times$ 2 group & 4 \\
-\texttt{remove-cap-together} & 2 coppie loader ($l_1\neq l_2$) $\times$ 2 group & 4 \\
-\texttt{drop} & 2 mover $\times$ 4 crate $\times$ 1 bay & 8 \\
-\texttt{drop-together} & 2 coppie mover ($m_1\neq m_2$) $\times$ 4 crate $\times$ 1 bay & 8 \\
+\texttt{put-cap-together} & 2 loaders ($l_1\neq l_2$) $\times$ 2 group & 4 \\
+\texttt{remove-cap-together} & 2 loaders ($l_1\neq l_2$) $\times$ 2 group & 4 \\
+\texttt{drop} & 2 mover $\times$ \{crate4\} $\times$ 1 bay & 2 \\
+\texttt{drop-together} & 2 mover ($m_1\neq m_2$) $\times$ 4 crates $\times$ 1 bay & 8 \\
 \texttt{charge-battery} & 2 mover $\times$ 1 bay & 2 \\
 \hline
-\textbf{Totale} &  & \textbf{55} \\
+\textbf{Total} &  & \textbf{47} \\
 \hline
 \end{tabular}
-\caption{Numero di groundings per ogni schema d'azione in \texttt{warehouse-problem-3}}
+}
+%\caption{Numero di groundings per ogni schema d'azione in \texttt{warehouse-problem-3}}
 \end{table}
 
 \subsubsection*{Problem 4}
@@ -749,33 +847,35 @@ Planner found 1 plan(s) in 33.727secs.\\
 
 \begin{table}[h!]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|l|c|}
 \hline
-\textbf{Action} & \textbf{Parameters} & \textbf{Groundings} \\
+\textbf{Action} & \textbf{Parameters} & \textbf{Ground Size} \\
 \hline
 \texttt{move-to-crate} & 2 movers $\times$ 6 crate & 12 \\
-\texttt{move-light-crate} & 2 movers $\times$ 6 crate & 12 \\
+\texttt{move-light-crate} & 2 movers $\times$ \{crate1, crate6\} & 4 \\
 \texttt{move-heavy-crate} & None & 0 \\
-\texttt{move-light-crate-two-robots} & 2 movers $\times$ 6 crate & 12 \\
-\texttt{load} & 2 loader $\times$ 6 crate $\times$ 1 bay & 12 \\
-\texttt{load-light-crate} & 2 loader $\times$ 6 crate $\times$ 1 bay & 12 \\
-\texttt{load-group} & (nessun \textit{heavy} crate in gruppo) & 0 \\
-\texttt{load-light-crate-group} & 2 loader $\times$ crate1,2,3,4,5 $\times$ groupA,B $\times$ 1 bay & 20 \\
-\texttt{load-heavy-fragile-group} & (nessun crate è \textit{heavy}) & 0 \\
-\texttt{load-fragile-crate} & (nessun loader con capacità fragile) & 0 \\
-\texttt{load-fragile-group} & 2 loader $\times$ crate2,3,4,5 $\times$ groupA,B $\times$ 1 bay & 16 \\
-\texttt{load-fragile-heavy-create} & (nessun crate è \textit{heavy}) & 0 \\
+\texttt{move-light-crate-two-robots} & 2 movers $ (m_1 \neq m_2)$ $\times$ 6 crates & 12 \\
+\texttt{load} & 2 loaders $\times$ \{crate6\} $\times$ 1 bay & 2 \\
+\texttt{load-light-crate} & 2 loaders $\times$ \{crate6\} $\times$ 1 bay & 2 \\
+\texttt{load-group} & \{loader1\} x \{crate1\} $\times$ \{groupA\} $\times$ 1 bay & 1 \\
+\texttt{load-light-crate-group} & 2 loader $\times$ \{crate1\} x 1 group x 1 bay & 2 \\
+\texttt{load-heavy-fragile-group} & \{loader1\} x \{crate2, crate3, crate4, crate5\} x 1group $\times$ 1 bay & 4 \\
+\texttt{load-fragile-crate} & None & 0 \\
+\texttt{load-fragile-group} & 2 loader $\times$ \{crate2,3,4,5\} $\times$ 1 group $\times$ 1 bay & 8 \\
+\texttt{load-fragile-heavy-create} & None & 0 \\
 \texttt{finalize-group} & 2 group & 2 \\
-\texttt{put-cap-together} & 2 coppie loader $\times$ 2 group & 4 \\
-\texttt{remove-cap-together} & 2 coppie loader $\times$ 2 group & 4 \\
-\texttt{drop} & 2 mover $\times$ 6 crate $\times$ 1 bay & 12 \\
-\texttt{drop-together} & 2 coppie mover $\times$ 6 crate $\times$ 1 bay & 12 \\
+\texttt{put-cap-together} & 2 loaders ($l_1 \neq l_2$) $\times$ 2 groups & 4 \\
+\texttt{remove-cap-together} & 2 loaders ($l_1 \neq l_2$) $\times$ 2 groups & 4 \\
+\texttt{drop} & 2 mover $\times$ \{crate1, crate6\} $\times$ 1 bay & 4 \\
+\texttt{drop-together} & 2 mover $(m_1 \neq m_2)$ $\times$ 6 crate $\times$ 1 bay & 12 \\
 \texttt{charge-battery} & 2 mover $\times$ 1 bay & 2 \\
 \hline
-\textbf{Totale} &  & \textbf{136} \\
+\textbf{Total} &  & \textbf{75} \\
 \hline
 \end{tabular}
-\caption{Numero di groundings per ogni schema d'azione in \texttt{warehouse-problem-4}}
+}
+%\caption{Number of groundings for each action pattern in \texttt{warehouse-problem-4}}
 \end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -790,7 +890,7 @@ We designed a relaxation-based heuristic following the principles of delete rela
 For problem 0.5 there are two crates with different weights and distances from the loading bay, with always the goal to load all crates on the conveyor belt.
 
 The implemented heuristic considers some of the problem extensions (e.g., fragility and battery constraints), simplifying the computation but still providing informative guidance.
-Notice that we do not account for the time needed to move to the crate's location, which ensures that the heuristic never overestimates the true cost.
+Notice that we do not account for the time needed to move to the crate's location. Additionally, we divide the travel time by the highest possible speed factor (150), ensuring that the heuristic never overestimates the actual cost, thus preserving admissibility.
 
 \subsection{Pseudocode}
 \begin{verbatim}
@@ -799,7 +899,7 @@ function h(state s):
     
     for each crate c not yet on conveyor:
         
-        travel_time = (c.distance * c.weight) / 100
+        travel_time = (c.distance * c.weight) / 150
         if battery < travel_time:
             charge_time = 5
         else:
